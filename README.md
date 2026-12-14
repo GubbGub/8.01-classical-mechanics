@@ -13,6 +13,7 @@ My self-paced run through [MIT OpenCourseWare 8.01SC Classical Mechanics](https:
 | `progress.js` | What I've finished. The public page reads this file. |
 | `projects.js` | The projects listed on the page |
 | `formulas.js` | Formula sheet, symbol key and weekly key ideas, written in LaTeX |
+| `notes.js`, `notes/` | My chapter notes, rewritten step by step |
 | `vendor/katex/` | [KaTeX](https://katex.org) (MIT license), which typesets the LaTeX |
 | `sims/` | One folder per simulation or project |
 | `publish.sh` | Commits and pushes changes |

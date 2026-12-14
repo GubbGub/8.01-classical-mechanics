@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!--
+  Chapter 3 notes: Vectors
+  LEARN: math is written as LaTeX inside <span class="m"> (inline) and <div class="md"> (on its own line).
+  The script at the bottom finds those elements and has KaTeX typeset them.
+  Diagrams are inline SVG. Their colors come from CSS classes (.v-ink, .v-acc ...), so dark mode recolors them too.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vectors, from the ground up · 8.01 notes</title>
+<meta name="description" content="Chapter 3 of MIT 8.01, rewritten step by step: vectors, unit vectors, polar coordinates, components, rotated axes and the cross product.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<style>
+/* LEARN: same color variables as the tracker page, so the two feel like one site. */
+:root { --bg:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --ink-2:#6E6E73; --ink-3:#8E8E93; --sep:#E5E5EA; --fill:#EDEDF0;
+  --accent:#A31F34; --blue:#1F3A6B; --tint:#F7EEF0;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif; --radius:14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#000; --card:#1C1C1E; --ink:#F5F5F7; --ink-2:#A1A1A6; --ink-3:#78787E; --sep:#38383A; --fill:#2C2C2E; --accent:#FF5468; --blue:#8FB0E8; --tint:#2A1418; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#000; --card:#1C1C1E; --ink:#F5F5F7; --ink-2:#A1A1A6; --ink-3:#78787E; --sep:#38383A; --fill:#2C2C2E; --accent:#FF5468; --blue:#8FB0E8; --tint:#2A1418; color-scheme:dark; }
+*,*::before,*::after { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+.wrap { max-width:720px; margin:0 auto; padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px)); }
+.top .wrap { display:flex; justify-content:space-between; align-items:center; padding-block:16px; }
+.back { color:var(--ink); font-weight:600; font-size:15px; }
+.pill { font:inherit; font-size:13px; color:var(--ink); background:var(--fill); border:0; border-radius:999px; padding:6px 12px; cursor:pointer; }
+.hero { padding-block:48px 8px; }
+.eyebrow { font-size:14px; font-weight:600; color:var(--accent); margin:0 0 6px; }
+h1 { font-family:var(--display); font-size:clamp(36px,6.5vw,52px); line-height:1.05; letter-spacing:-.025em; margin:0 0 14px; }
+.lede { font-size:19px; color:var(--ink-2); margin:0 0 12px; }
+.meta { font-size:14px; color:var(--ink-3); margin:0; }
+.toc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 20px; background:var(--card); border-radius:var(--radius); padding:14px 18px; margin-top:28px; font-size:15px; }
+.toc a { color:var(--ink); padding:3px 0; } .toc a:hover { color:var(--accent); text-decoration:none; }
+section { padding-top:56px; scroll-margin-top:16px; }
+h2 { font-family:var(--display); font-size:28px; letter-spacing:-.02em; line-height:1.15; margin:0 0 12px; }
+h3 { font-size:18px; margin:28px 0 6px; }
+p { margin:0 0 14px; }
+ul, ol { padding-left:22px; margin:0 0 14px; } li { margin:4px 0; }
+.md { overflow-x:auto; overflow-y:hidden; padding:4px 0; margin:6px 0 14px; }
+.md .katex-display { margin:0; }
+.katex { font-size:1.08em; }
+.callout { background:var(--card); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:12px 16px; }
+.callout.big { font-size:18px; }
+.check-line { background:var(--fill); border-radius:10px; padding:10px 14px; font-size:16px; }
+.says { background:var(--card); border-radius:var(--radius); padding:14px 16px; margin:0 0 16px; font-size:16px; }
+.says p { margin:0; } .says .book { color:var(--ink-2); font-style:italic; margin-bottom:6px; }
+ol.steps { list-style:none; counter-reset:s; padding:0; }
+ol.steps > li { counter-increment:s; position:relative; padding-left:36px; margin:12px 0; }
+ol.steps > li::before { content:counter(s); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:var(--fill); color:var(--accent); font-weight:700; font-size:13px; display:grid; place-items:center; }
+.tbl { background:var(--card); border-radius:var(--radius); overflow-x:auto; margin:6px 0 16px; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th { text-align:left; font-size:12px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; padding:12px 14px 8px; }
+td { padding:10px 14px; border-top:1px solid var(--sep); vertical-align:top; }
+tbody tr:first-child td { border-top:0; } thead + tbody tr:first-child td { border-top:1px solid var(--sep); }
+.fig { margin:12px 0 18px; background:var(--card); border-radius:var(--radius); padding:12px; }
+.fig svg { width:100%; height:auto; display:block; }
+/* LEARN: SVG pieces get their colors from these classes. */
+.fig text { font-family:var(--sans); font-size:14px; fill:var(--ink); white-space:pre; }
+.fig .vec { font-family:"KaTeX_Math", Georgia, serif; font-style:italic; font-size:18px; }
+.fig .hatmark { font-style:normal; font-size:13px; }
+.fig .mute { fill:var(--ink-2); } .fig .strong { font-weight:600; }
+.fig .acc { fill:var(--accent); } .fig .blue { fill:var(--blue); }
+.fig .sub { font-size:12px; baseline-shift:sub; }
+.v-ink, .v-acc, .v-blue, .ax, .thin { fill:none; stroke-linecap:round; }
+.v-ink { stroke:var(--ink); stroke-width:2.4; } .v-acc { stroke:var(--accent); stroke-width:2.6; } .v-blue { stroke:var(--blue); stroke-width:2.4; }
+.ax { stroke:var(--ink-3); stroke-width:1.2; opacity:.7; } .thin { stroke:var(--ink-3); stroke-width:1.2; }
+.tip-ink { fill:var(--ink); } .tip-acc { fill:var(--accent); } .tip-blue { fill:var(--blue); } .tip-mute { fill:var(--ink-3); }
+.arc { fill:none; stroke:var(--ink-2); stroke-width:1.3; } .arc.blue { stroke:var(--blue); }
+.ring { fill:none; stroke:var(--ink-3); stroke-width:1.2; stroke-dasharray:4 4; } .ring.solid { stroke:var(--sep); stroke-width:3; stroke-dasharray:none; }
+.dot { fill:var(--ink); } .dot.blue { fill:var(--blue); }
+.area { fill:var(--tint); stroke:none; }
+.node { fill:var(--blue); } .fig .nodelbl { fill:var(--bg); font-weight:700; font-size:17px; }
+details.check { background:var(--card); border-radius:12px; margin:0 0 10px; }
+details.check summary { cursor:pointer; padding:12px 16px; font-weight:500; list-style:none; }
+details.check summary::-webkit-details-marker { display:none; }
+details.check summary::after { content:"Show"; float:right; color:var(--accent); font-size:14px; font-weight:500; }
+details.check[open] summary::after { content:"Hide"; }
+details.check > div { padding:0 16px 14px; color:var(--ink-2); }
+footer { padding-block:56px 48px; font-size:13px; color:var(--ink-3); } footer p { margin:0 0 6px; }
+@media (max-width:640px) { .toc { grid-template-columns:1fr; } body { font-size:16.5px; } }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="back" href="../">← 8.01 tracker</a>
+  <button class="pill" type="button" id="theme"><span id="theme-label">Dark</span></button>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">Notes · Chapter 3</p>
+  <h1>Vectors, from the ground up</h1>
+  <p class="lede">My notes on Chapter 3 of the 8.01 course notes. The chapter is short, but it moves fast, and phrases like “it follows that” hide a lot of steps. Here I wrote out every step, with the picture, the reason it works, and a quick way to check each answer.</p>
+  <p class="meta">Source: <a href="https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter3.pdf">Dourmashkin, <i>Classical Mechanics: MIT 8.01 Course Notes</i>, Ch. 3</a>. Read alongside it, not instead of it.</p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#what">1 · What a vector is</a>
+  <a href="#ops">2 · Adding and scaling</a>
+  <a href="#unit">3 · Unit vectors</a>
+  <a href="#coords">4 · Coordinate systems</a>
+  <a href="#polar">5 · Polar coordinates</a>
+  <a href="#comp">6 · Components</a>
+  <a href="#rel">7 · Vectors between points</a>
+  <a href="#rot">8 · Tilted axes</a>
+  <a href="#cross">9 · The cross product</a>
+  <a href="#dot">10 · A first look at the dot product</a>
+  <a href="#proofs">11 · The proofs, in one line each</a>
+  <a href="#checks">12 · Check yourself</a>
+</nav>
+
+<section id="what">
+<h2>1 · What a vector is</h2>
+<p>Some quantities need only one number: mass, temperature, time. These are <b>scalars</b>. Others need a number <i>and</i> a direction. “Push with 10 newtons” isn’t enough information; you also need to know which way to push. These are <b>vectors</b>: force, velocity, displacement, acceleration, momentum.</p>
+<p>Notation: an arrow on top, <span class="m">\vec A</span>, means the whole vector. The same letter without an arrow, <span class="m">A</span> or <span class="m">|\vec A|</span>, means only its length, called its <b>magnitude</b>.</p>
+<p>The book adds a second, more formal definition. A vector is anything you can <b>add</b> to another vector and <b>multiply by a number</b>, where both operations follow a fixed set of rules. That’s why the chapter spends its first pages listing rules: those rules are the definition.</p>
+</section>
+
+<section id="ops">
+<h2>2 · Adding and scaling</h2>
+<h3>Adding: tip to tail</h3>
+<figure class="fig"><svg viewBox="0 0 600 230" role="img" aria-label="Vector addition, tip to tail"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="v-ink" x1="60.0" y1="200.0" x2="250.0" y2="150.0" marker-end="url(#tk)"/><line class="v-blue" x1="250.0" y1="150.0" x2="370.0" y2="60.0" marker-end="url(#tb)"/><line class="v-acc" x1="60.0" y1="200.0" x2="370.0" y2="60.0" marker-end="url(#ta)"/><text class="vec" x="150" y="196" text-anchor="start">A</text><text class="vec blue" x="320" y="120" text-anchor="start">B</text><text class="vec acc" x="185" y="108" text-anchor="start">A + B</text><text class="lbl mute" x="420" y="90" text-anchor="start">Tail of B goes on the</text><text class="lbl mute" x="420" y="108" text-anchor="start">tip of A. The sum runs</text><text class="lbl mute" x="420" y="126" text-anchor="start">from the first tail to</text><text class="lbl mute" x="420" y="144" text-anchor="start">the last tip.</text></svg></figure>
+<p>Walk along <span class="m">\vec A</span>, then along <span class="m">\vec B</span>. Where you end up is <span class="m">\vec A + \vec B</span>. The parallelogram picture in the book is the same thing: draw both from one point, and the diagonal is the sum.</p>
+<h3>Scaling: stretch, shrink, flip</h3>
+<figure class="fig"><svg viewBox="0 0 600 185" role="img" aria-label="Scaling a vector by 2 and by negative 1"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="v-ink" x1="40.0" y1="140.0" x2="120.0" y2="90.0" marker-end="url(#tk)"/><text class="vec" x="66" y="100" text-anchor="start">A</text><line class="v-blue" x1="200.0" y1="140.0" x2="360.0" y2="40.0" marker-end="url(#tb)"/><text class="vec blue" x="260" y="78" text-anchor="start">2A</text><line class="v-acc" x1="540.0" y1="90.0" x2="460.0" y2="140.0" marker-end="url(#ta)"/><text class="vec acc" x="512" y="132" text-anchor="start">−A</text><text class="lbl mute" x="40" y="172" text-anchor="start">original</text><text class="lbl mute" x="200" y="172" text-anchor="start">twice as long, same way</text><text class="lbl mute" x="450" y="172" text-anchor="start">same length, flipped</text></svg></figure>
+<p>Multiplying by a positive number changes the length and keeps the direction. Multiplying by a negative number also flips the vector around.</p>
+<h3>The rules, translated</h3>
+<div class="tbl"><table>
+<thead><tr><th>Name in the book</th><th>The rule</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Commutative</td><td><span class="m">\vec A+\vec B=\vec B+\vec A</span></td><td>Order doesn’t matter.</td></tr>
+<tr><td>Associative</td><td><span class="m">(\vec A+\vec B)+\vec C=\vec A+(\vec B+\vec C)</span></td><td>Grouping doesn’t matter.</td></tr>
+<tr><td>Identity element</td><td><span class="m">\vec A+\vec 0=\vec A</span><br><span class="m">1\cdot\vec A=\vec A</span></td><td>The thing that changes nothing: the zero vector for adding, the number 1 for scaling.</td></tr>
+<tr><td>Inverse element</td><td><span class="m">\vec A+(-\vec A)=\vec 0</span></td><td>Every vector has an opposite that cancels it.</td></tr>
+<tr><td>Distributive</td><td><span class="m">c(\vec A+\vec B)=c\vec A+c\vec B</span></td><td>Scaling a sum is the same as summing the scaled pieces.</td></tr>
+</tbody></table></div>
+<h3>Subtracting</h3>
+<div class="md">\vec A-\vec B=\vec A+(-\vec B)</div>
+<p>Flip <b>only the vector being subtracted</b>, then add. Flipping the other one gives <span class="m">\vec B-\vec A</span>, which points the opposite way. Order matters here, and that becomes important in section 7.</p>
+</section>
+
+<section id="unit">
+<h2>3 · Unit vectors</h2>
+<p>A hat ( ˆ ) always means the same thing: <b>this arrow has length 1</b>. A unit vector carries only a direction. To get the unit vector pointing the same way as any vector, divide the vector by its own length:</p>
+<div class="md">\hat A=\frac{\vec A}{|\vec A|}</div>
+<p>Dividing by the length keeps the direction and shrinks the arrow to length 1. Read it backwards and you get the most useful idea in the chapter:</p>
+<div class="md">\vec A=|\vec A|\,\hat A\qquad\text{(a vector = how much} \times \text{which way)}</div>
+<aside class="says"><p class="book">The book says: “Note that |Â| = 1.”</p><p>Check it: the length of A divided by the length of A is 1. That’s the whole point of a unit vector.</p></aside>
+</section>
+
+<section id="coords">
+<h2>4 · Coordinate systems</h2>
+<p>To turn arrows into numbers, you make four choices: where the origin is, which lines are the axes, which way counts as positive on each, and which unit vectors you’ll use. None of these are given by nature. You pick whatever makes the problem easiest.</p>
+<p><b>Cartesian coordinates</b> (x, y, z) use <span class="m">\hat\imath,\ \hat\jmath,\ \hat k</span>, pointing in the directions where x, y and z increase. The important property:</p>
+<p class="callout"><span class="m">\hat\imath</span> points the same way <b>everywhere in space</b>. That’s why the book can drop the label for which point it belongs to.</p>
+<aside class="says"><p class="book">The book says: “A Cartesian coordinate system is the only coordinate system in which Eq. (3.2.1) holds for all pairs of points.”</p><p>In every other system we’ll use, the unit vectors depend on where you are. The next section shows the first example.</p></aside>
+</section>
+
+<section id="polar">
+<h2>5 · Polar coordinates</h2>
+<p>Two ways to name the same point: Cartesian says “go x across, then y up.” Polar says “face angle θ, then walk distance r.”</p>
+<div class="md">x=r\cos\theta\qquad y=r\sin\theta</div>
+<div class="md">r=\sqrt{x^2+y^2}\qquad\tan\theta=\frac{y}{x}</div>
+<p><b>Cylindrical coordinates</b> are polar coordinates plus a height z. Everything new happens in the flat x–y plane, so that’s the part to focus on.</p>
+<h3>Unit vectors that move</h3>
+<figure class="fig"><svg viewBox="0 0 600 395" role="img" aria-label="Polar unit vectors r-hat and theta-hat at two points on a circle"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="60.0" y1="215.0" x2="440.0" y2="215.0" marker-end="url(#tg)"/><line class="ax" x1="230.0" y1="380.0" x2="230.0" y2="40.0" marker-end="url(#tg)"/><text class="lbl mute" x="446" y="220" text-anchor="start">x</text><text class="lbl mute" x="226" y="32" text-anchor="start">y</text><circle class="ring" cx="230" cy="215" r="135"/><line class="thin" x1="230.0" y1="215.0" x2="333.4" y2="128.2"/><line class="v-blue" x1="333.4" y1="128.2" x2="376.3" y2="92.2" marker-end="url(#tb)"/><line class="v-acc" x1="333.4" y1="128.2" x2="297.4" y2="85.3" marker-end="url(#ta)"/><circle class="dot" cx="333.4" cy="128.2" r="4.5"/><text class="vec blue" x="382" y="96" text-anchor="start">r</text><text class="vec blue hatmark" x="383" y="84" text-anchor="start">^</text><text class="vec acc" x="279" y="81" text-anchor="start">θ</text><text class="vec acc hatmark" x="280" y="69" text-anchor="start">^</text><text class="lbl strong" x="343" y="150" text-anchor="start">P</text><line class="thin" x1="230.0" y1="215.0" x2="113.1" y2="147.5"/><line class="v-blue" x1="113.1" y1="147.5" x2="64.6" y2="119.5" marker-end="url(#tb)"/><line class="v-acc" x1="113.1" y1="147.5" x2="85.1" y2="196.0" marker-end="url(#ta)"/><circle class="dot" cx="113.1" cy="147.5" r="4.5"/><text class="vec blue" x="47" y="116" text-anchor="start">r</text><text class="vec blue hatmark" x="48" y="104" text-anchor="start">^</text><text class="vec acc" x="67" y="214" text-anchor="start">θ</text><text class="vec acc hatmark" x="68" y="202" text-anchor="start">^</text><text class="lbl strong" x="109" y="170" text-anchor="start">S</text><path class="arc" d="M268,215 A38,38 0 0 0 259.1,190.6"/><text class="vec mute" x="274" y="207" text-anchor="start">θ</text><text class="lbl mute" x="470" y="300" text-anchor="start">Same circle,</text><text class="lbl mute" x="470" y="318" text-anchor="start">different points:</text><text class="lbl mute" x="470" y="336" text-anchor="start">the unit vectors</text><text class="lbl mute" x="470" y="354" text-anchor="start">point different ways.</text></svg></figure>
+<ul>
+<li><span class="m">\hat r</span> points straight away from the origin.</li>
+<li><span class="m">\hat\theta</span> points the way θ increases: counterclockwise, along the circle.</li>
+</ul>
+<p>“Away from the origin” is a different direction at every point, so <span class="m">\hat r</span> at P and <span class="m">\hat r</span> at S are different vectors. This is the one genuinely new idea in the first half of the chapter.</p>
+<p>To write them with <span class="m">\hat\imath</span> and <span class="m">\hat\jmath</span>: <span class="m">\hat r</span> is a length-1 arrow at angle θ, so use the cos/sin recipe with r = 1. <span class="m">\hat\theta</span> is <span class="m">\hat r</span> turned 90° counterclockwise.</p>
+<div class="md">\hat r=\cos\theta\,\hat\imath+\sin\theta\,\hat\jmath\qquad\hat\theta=-\sin\theta\,\hat\imath+\cos\theta\,\hat\jmath</div>
+<p class="check-line"><b>Check it:</b> at θ = 0 you get <span class="m">\hat r=\hat\imath</span> (right) and <span class="m">\hat\theta=\hat\jmath</span> (up). On the positive x-axis, “outward” is right and “counterclockwise” is up. ✓</p>
+<p><b>Why bother?</b> For anything moving in a circle, <span class="m">\hat r</span> and <span class="m">\hat\theta</span> split the motion into “toward or away from the center” and “along the circle.” That’s how centripetal acceleration shows up in Week 3.</p>
+</section>
+
+<section id="comp">
+<h2>6 · Components</h2>
+<figure class="fig"><svg viewBox="0 0 600 275" role="img" aria-label="A vector split into x and y component vectors"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="40.0" y1="230.0" x2="420.0" y2="230.0" marker-end="url(#tg)"/><line class="ax" x1="80.0" y1="260.0" x2="80.0" y2="30.0" marker-end="url(#tg)"/><text class="lbl mute" x="426" y="235" text-anchor="start">x</text><text class="lbl mute" x="76" y="22" text-anchor="start">y</text><line class="v-blue" x1="80.0" y1="230.0" x2="340.0" y2="230.0" marker-end="url(#tb)"/><line class="v-blue" x1="340.0" y1="230.0" x2="340.0" y2="70.0" marker-end="url(#tb)" stroke-dasharray="6 5"/><line class="v-ink" x1="80.0" y1="230.0" x2="340.0" y2="70.0" marker-end="url(#tk)"/><text class="vec blue" x="200" y="252" text-anchor="start">A<tspan class='sub'>x</tspan> î</text><text class="vec blue" x="350" y="160" text-anchor="start">A<tspan class='sub'>y</tspan> ĵ</text><text class="vec" x="190" y="135" text-anchor="start">A</text><path class="arc" d="M130,230 A50,50 0 0 0 122.6,203.8"/><text class="vec mute" x="138" y="220" text-anchor="start">θ</text></svg></figure>
+<div class="md">\vec A=A_x\,\hat\imath+A_y\,\hat\jmath+A_z\,\hat k</div>
+<p>Each piece is a number times a direction. Two words that sound alike mean different things:</p>
+<ul>
+<li><span class="m">A_x</span>, the <b>x-component</b>, is a plain number. It can be positive, negative or zero.</li>
+<li><span class="m">A_x\hat\imath</span>, the <b>x-component vector</b>, is an actual arrow lying along the x-axis.</li>
+</ul>
+<p>The components are the legs of a right triangle, and the vector is the hypotenuse:</p>
+<div class="md">A=\sqrt{A_x^2+A_y^2+A_z^2}\qquad A_x=A\cos\theta,\quad A_y=A\sin\theta</div>
+<h3>The quadrant trap</h3>
+<p>A calculator’s <span class="m">\tan^{-1}</span> only gives angles between −90° and 90°. It can’t tell (−4, −4) from (4, 4), because −4/−4 = 4/4. The book calls tan “double-valued” for this reason.</p>
+<p class="callout"><b>Fix:</b> look at the signs first. If the x-component is negative (pointing left), add 180° to the calculator’s answer.</p>
+<p class="check-line"><b>Example:</b> <span class="m">\vec A=-2\hat\imath+3\hat\jmath</span>. The calculator says <span class="m">\tan^{-1}(3/{-2})\approx-56.3^\circ</span>, but the vector points left and up. The real angle is −56.3° + 180° ≈ 123.7°.</p>
+<h3>Adding with components</h3>
+<div class="md">(\vec A+\vec B)_x=A_x+B_x\qquad(\vec A+\vec B)_y=A_y+B_y</div>
+<p>Walk A and then B: your total sideways movement is A’s sideways part plus B’s. The same goes for up and down. Tip-to-tail drawings become plain arithmetic.</p>
+</section>
+
+<section id="rel">
+<h2>7 · Vectors between points</h2>
+<p>The rule that powers this whole section, and much of the course:</p>
+<p class="callout big">The vector from point 1 to point 2 is <span class="m">\vec r_2-\vec r_1</span>: <b>destination minus start</b>.</p>
+<p>Why: start + trip = destination, so trip = destination − start.</p>
+<h3>Worked through: the Sinking Sailboat (Example 3.2)</h3>
+<figure class="fig"><svg viewBox="0 0 600 330" role="img" aria-label="Positions of the ship and sailboat and the vector between them"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="80.0" y1="165.0" x2="520.0" y2="165.0" marker-end="url(#tg)"/><line class="ax" x1="300.0" y1="305.0" x2="300.0" y2="25.0" marker-end="url(#tg)"/><text class="lbl mute" x="526" y="170" text-anchor="start">E</text><text class="lbl mute" x="295" y="18" text-anchor="start">N</text><text class="lbl mute" x="62" y="170" text-anchor="start">W</text><text class="lbl mute" x="295" y="322" text-anchor="start">S</text><line class="v-ink" x1="300.0" y1="165.0" x2="216.0" y2="57.4" marker-end="url(#tk)"/><line class="v-blue" x1="300.0" y1="165.0" x2="389.0" y2="193.9" marker-end="url(#tb)"/><line class="v-acc" x1="216.0" y1="57.4" x2="389.0" y2="193.9" marker-end="url(#ta)" stroke-dasharray="6 5"/><circle class="dot" cx="216.0" cy="57.4" r="5"/><circle class="dot blue" cx="389.0" cy="193.9" r="5"/><text class="lbl strong" x="176" y="45" text-anchor="start">Coast Guard ship</text><text class="lbl blue" x="369" y="218" text-anchor="start">Sailboat</text><text class="vec" x="224" y="111" text-anchor="start">r₁</text><text class="vec blue" x="341" y="201" text-anchor="start">r₂</text><text class="vec acc" x="320" y="118" text-anchor="start">r₂ − r₁</text><text class="lbl mute" x="220" y="183" text-anchor="start">checkpoint</text></svg></figure>
+<ol class="steps">
+<li><b>Choose axes.</b> Checkpoint at the origin, east = +x, north = +y.</li>
+<li><b>Turn compass directions into angles from +x.</b> “52° north of west”: start at west (180°) and swing 52° back toward north, so 180° − 52° = 128°. “18° south of east” is 18° clockwise from east: −18°.</li>
+<li><b>Write each position in components.</b>
+<div class="md">\vec r_1=35(\cos128^\circ\,\hat\imath+\sin128^\circ\,\hat\jmath)\approx-21.5\,\hat\imath+27.6\,\hat\jmath\ \text{km}</div>
+<div class="md">\vec r_2=24(\cos(-18^\circ)\,\hat\imath+\sin(-18^\circ)\,\hat\jmath)\approx22.8\,\hat\imath-7.4\,\hat\jmath\ \text{km}</div></li>
+<li><b>Destination minus start.</b>
+<div class="md">\vec r_2-\vec r_1\approx44.3\,\hat\imath-35.0\,\hat\jmath\ \text{km}</div></li>
+<li><b>Back to a distance and a heading.</b>
+<div class="md">\sqrt{44.3^2+35.0^2}\approx56.5\ \text{km}\qquad\tan^{-1}\!\left(\tfrac{-35.0}{44.3}\right)\approx-38.3^\circ</div>
+x is positive and y is negative (Quadrant IV), so the calculator is right this time: 38.3° south of east.</li>
+</ol>
+<p class="check-line"><b>Check it:</b> the ship is up-left and the boat is down-right, so the trip should head down and to the right, and it should be longer than either boat’s distance from the checkpoint. ✓</p>
+<h3>How much × which way</h3>
+<p>Combine this rule with section 3 and you get a move that shows up everywhere, from Example 3.4 to cable forces in statics:</p>
+<ol class="steps">
+<li>Find the vector between the points: destination − start.</li>
+<li>Divide by its length to get pure direction.</li>
+<li>Multiply by the size you actually want.</li>
+</ol>
+<p><b>Cable example:</b> a cable runs from (0, 0) to (6, 8) m and pulls with 50 N. The cable vector is <span class="m">6\hat\imath+8\hat\jmath</span>, 10 m long.</p>
+<div class="md">\vec F=50\ \text{N}\times\frac{6\hat\imath+8\hat\jmath}{10}=30\,\hat\imath+40\,\hat\jmath\ \text{N}</div>
+<p>The 10 m only sets the direction; it gets divided out. Check: <span class="m">\sqrt{30^2+40^2}=50</span> N ✓. Example 3.4 does the same thing with a distance instead of a force: start at <span class="m">\vec r_1</span> and walk a distance <i>a</i> toward <span class="m">\vec r_2</span>:</p>
+<div class="md">\vec A=\vec r_1+a\,\frac{\vec r_2-\vec r_1}{|\vec r_2-\vec r_1|}</div>
+</section>
+
+<section id="rot">
+<h2>8 · Tilted axes</h2>
+<figure class="fig"><svg viewBox="0 0 600 340" role="img" aria-label="The same vector seen from tilted axes"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="50.0" y1="250.0" x2="450.0" y2="250.0" marker-end="url(#tg)"/><line class="ax" x1="180.0" y1="330.0" x2="180.0" y2="30.0" marker-end="url(#tg)"/><text class="lbl mute" x="456" y="255" text-anchor="start">x</text><text class="lbl mute" x="176" y="22" text-anchor="start">y</text><line class="v-blue" x1="180.0" y1="250.0" x2="387.8" y2="130.0" marker-end="url(#tb)"/><line class="v-blue" x1="180.0" y1="250.0" x2="78.0" y2="73.3" marker-end="url(#tb)"/><text class="vec blue" x="394" y="130" text-anchor="start">x′</text><text class="vec blue" x="54" y="73" text-anchor="start">y′</text><line class="v-acc" x1="180.0" y1="250.0" x2="272.7" y2="101.6" marker-end="url(#ta)"/><text class="lbl acc" x="281" y="102" text-anchor="start">r (doesn't move)</text><path class="arc blue" d="M240,250 A60,60 0 0 0 232.0,220.0"/><text class="vec blue" x="246" y="240" text-anchor="start">θ</text><path class="arc" stroke-dasharray="3 3" d="M280,250 A100,100 0 0 0 233.0,165.2"/><text class="vec mute" x="257" y="175" text-anchor="start">φ</text></svg></figure>
+<p>The vector stays put; you tilt the axes. Picture tilting your head while looking at a pencil on a desk: the pencil doesn’t move, but you’d describe its direction differently. Same vector, new numbers.</p>
+<p><b>The clean way to get the formulas.</b> Say the vector has length r at angle φ from the old x-axis. The new x′-axis is already tilted by θ, so measured from it, the vector sits at φ − θ. Use the cos/sin recipe with that angle:</p>
+<div class="md">x'=r\cos(\varphi-\theta),\qquad y'=r\sin(\varphi-\theta)</div>
+<p>Expand with the angle-difference identities, then swap <span class="m">r\cos\varphi\to x</span> and <span class="m">r\sin\varphi\to y</span>:</p>
+<div class="md">x'=x\cos\theta+y\sin\theta\qquad y'=-x\sin\theta+y\cos\theta</div>
+<p class="check-line"><b>Check it:</b> tilt 90° and look at (3, 0). The formulas give x′ = 0, y′ = −3. After a 90° turn, the new y′-axis points where the old −x did, so the old “right” is now the −y′ direction. ✓</p>
+<p class="callout"><b>The point of Example 3.5:</b> the length comes out the same in both systems (<span class="m">\sqrt{34}</span> both ways). Components depend on your axes. Length doesn’t, because nature doesn’t care how you drew the x-axis.</p>
+</section>
+
+<section id="cross">
+<h2>9 · The cross product</h2>
+<p>A new kind of multiplication: two vectors go in, and a third vector comes out, <b>perpendicular to both</b>.</p>
+<figure class="fig"><svg viewBox="0 0 600 270" role="img" aria-label="Cross product perpendicular to the parallelogram of A and B"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><polygon class="area" points="160,240 380,240 470,160 250,160"/><line class="v-ink" x1="160.0" y1="240.0" x2="380.0" y2="240.0" marker-end="url(#tk)"/><line class="v-ink" x1="160.0" y1="240.0" x2="250.0" y2="160.0" marker-end="url(#tk)"/><text class="vec" x="386" y="258" text-anchor="start">A</text><text class="vec" x="228" y="160" text-anchor="start">B</text><path class="arc" d="M215,240 A55,55 0 0 0 204,209"/><text class="vec mute" x="222" y="230" text-anchor="start">θ</text><line class="v-acc" x1="160.0" y1="240.0" x2="160.0" y2="40.0" marker-end="url(#ta)"/><text class="vec acc" x="170" y="52" text-anchor="start">A × B</text><text class="lbl mute" x="290" y="222" text-anchor="start">area = |A||B| sin θ</text><text class="lbl mute" x="410" y="90" text-anchor="start">Sticks straight out of</text><text class="lbl mute" x="410" y="108" text-anchor="start">the flat plane A and B</text><text class="lbl mute" x="410" y="126" text-anchor="start">share. Its length is</text><text class="lbl mute" x="410" y="144" text-anchor="start">the shaded area.</text></svg></figure>
+<h3>Its length is an area</h3>
+<div class="md">|\vec A\times\vec B|=|\vec A|\,|\vec B|\sin\theta</div>
+<p><span class="m">|\vec B|\sin\theta</span> is how far B sticks out sideways from A: the height of the parallelogram. Base × height = area. So the cross product measures how much two vectors <b>spread apart</b>:</p>
+<ul>
+<li>Parallel (θ = 0): sin 0 = 0, so the result is <b>zero</b>. There’s no area.</li>
+<li>Perpendicular (θ = 90°): the result is as big as it can be.</li>
+</ul>
+<h3>Its direction: the right-hand rule</h3>
+<p>Two directions are perpendicular to a flat plane (up and down), so physics picks one by convention:</p>
+<ol class="steps">
+<li>Point your right hand’s fingers along the <b>first</b> vector.</li>
+<li>Curl them toward the <b>second</b> vector, the short way around.</li>
+<li>Your thumb gives the direction of <span class="m">\vec A\times\vec B</span>.</li>
+</ol>
+<p>Curl the other way and your thumb flips, so <span class="m">\vec A\times\vec B=-\vec B\times\vec A</span>. The book calls this <b>anti-commutative</b>: unlike normal multiplication, order changes the answer.</p>
+<figure class="fig"><svg viewBox="0 0 600 200" role="img" aria-label="The cycle i to j to k for cross products of unit vectors"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><circle class="ring solid" cx="140" cy="110" r="68"/><circle class="node" cx="140" cy="42" r="19"/><text class="nodelbl" x="140" y="48" text-anchor="middle">î</text><circle class="node" cx="199" cy="144" r="19"/><text class="nodelbl" x="199" y="150" text-anchor="middle">ĵ</text><circle class="node" cx="81" cy="144" r="19"/><text class="nodelbl" x="81" y="150" text-anchor="middle">k̂</text><line class="v-blue" x1="194.9" y1="69.1" x2="202.9" y2="82.9" marker-end="url(#tb)"/><line class="v-blue" x1="148.0" y1="178.0" x2="132.0" y2="178.0" marker-end="url(#tb)"/><line class="v-blue" x1="77.1" y1="82.9" x2="85.1" y2="69.1" marker-end="url(#tb)"/><text class="lbl strong" x="280" y="62" text-anchor="start">With the arrows: positive</text><text class="lbl mute" x="280" y="82" text-anchor="start">î × ĵ = k̂   ĵ × k̂ = î   k̂ × î = ĵ</text><text class="lbl strong acc" x="280" y="122" text-anchor="start">Against the arrows: negative</text><text class="lbl mute" x="280" y="142" text-anchor="start">ĵ × î = −k̂   k̂ × ĵ = −î   î × k̂ = −ĵ</text><text class="lbl mute" x="280" y="182" text-anchor="start">Anything crossed with itself: 0</text></svg></figure>
+<p>In polar coordinates the cycle is <span class="m">\hat r\to\hat\theta\to\hat k</span>, so <span class="m">\hat r\times\hat\theta=\hat k</span>.</p>
+<h3>With components</h3>
+<div class="md">\vec A\times\vec B=(A_yB_z-A_zB_y)\,\hat\imath+(A_zB_x-A_xB_z)\,\hat\jmath+(A_xB_y-A_yB_x)\,\hat k</div>
+<p>It’s one pattern three times. Each slot uses the <b>other two</b> letters: the <span class="m">\hat\imath</span> slot uses y and z, the <span class="m">\hat\jmath</span> slot uses z and x, the <span class="m">\hat k</span> slot uses x and y. In each slot, the first product follows the cycle, and the second is the same pair swapped.</p>
+<p>Where it comes from: expand <span class="m">(A_x\hat\imath+A_y\hat\jmath+A_z\hat k)\times(B_x\hat\imath+B_y\hat\jmath+B_z\hat k)</span> like any product of sums. That makes nine pieces. Three are zero (a vector crossed with itself), and the cycle turns the other six into the formula.</p>
+<p class="check-line"><b>Example 3.6:</b> <span class="m">\vec A=2\hat\imath-3\hat\jmath+7\hat k</span>, <span class="m">\vec B=5\hat\imath+\hat\jmath+2\hat k</span>. Slot by slot: <span class="m">(-3)(2)-(7)(1)=-13</span>, <span class="m">(7)(5)-(2)(2)=31</span>, <span class="m">(2)(1)-(-3)(5)=17</span>. So <span class="m">\vec A\times\vec B=-13\hat\imath+31\hat\jmath+17\hat k</span>. Watch the double negative in the last slot.</p>
+<p><b>Why physics needs this:</b> torque, angular momentum and the magnetic force are all cross products. The right-hand rule is how you know which way a wrench turns a bolt.</p>
+</section>
+
+<section id="dot">
+<h2>10 · A first look at the dot product</h2>
+<p>Example 3.9 uses a second kind of product without stopping to introduce it:</p>
+<div class="md">\vec A\cdot\vec B=|\vec A|\,|\vec B|\cos\theta=A_xB_x+A_yB_y+A_zB_z</div>
+<p>It answers “how much does A point along B?” The answer is a plain number. The two products are opposites in spirit:</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Dot <span class="m">\vec A\cdot\vec B</span></th><th>Cross <span class="m">\vec A\times\vec B</span></th></tr></thead>
+<tbody>
+<tr><td>Gives</td><td>a number</td><td>a vector</td></tr>
+<tr><td>Biggest when</td><td>parallel (cos 0 = 1)</td><td>perpendicular (sin 90° = 1)</td></tr>
+<tr><td>Zero when</td><td>perpendicular</td><td>parallel</td></tr>
+<tr><td>Shows up in</td><td>work, energy</td><td>torque, angular momentum</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="proofs">
+<h2>11 · The proofs, in one line each</h2>
+<p>The last examples show what the cross product can do. Get the idea of each and move on.</p>
+<div class="tbl"><table><tbody>
+<tr><td><b>3.7 · Law of sines</b></td><td>A triangle’s area can be computed from any two of its sides. Setting those areas equal gives the law of sines.</td></tr>
+<tr><td><b>3.8 · Unit normal</b></td><td><span class="m">\vec A\times\vec B</span> is perpendicular to both, so divide by its length to get a perpendicular unit vector. The ± is there because the opposite direction works too.</td></tr>
+<tr><td><b>3.9 · Parallelepiped</b></td><td>Volume = base area × height. <span class="m">\vec B\times\vec C</span> gives the base area, pointing straight up, and the dot product with <span class="m">\vec A</span> gives the height.</td></tr>
+<tr><td><b>3.10 · Decomposition</b></td><td>Any vector splits into a part along a direction you choose and a part perpendicular to it. That’s the same move as splitting gravity along a ramp.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="checks">
+<h2>12 · Check yourself</h2>
+<p>Try each one before opening it.</p>
+<details class="check"><summary>1. Is <span class="m">\vec A</span> the same as <span class="m">\hat A</span>?</summary><div>No. They point the same way, but <span class="m">\hat A</span> has length 1, so <span class="m">\vec A=|\vec A|\,\hat A</span>.</div></details>
+<details class="check"><summary>2. Convert (x, y) = (−3, 3) to polar.</summary><div>r = √18 ≈ 4.24. The calculator gives −45°, but x is negative, so θ = 135°.</div></details>
+<details class="check"><summary>3. What are <span class="m">\hat r</span> and <span class="m">\hat\theta</span> at θ = 90°?</summary><div><span class="m">\hat r=\hat\jmath</span> (up, away from the origin) and <span class="m">\hat\theta=-\hat\imath</span> (left, which is counterclockwise at the top of the circle).</div></details>
+<details class="check"><summary>4. A cable from (0, 0) to (6, 8) m pulls with 50 N. What’s <span class="m">\vec F</span>?</summary><div><span class="m">50\times\frac{6\hat\imath+8\hat\jmath}{10}=30\hat\imath+40\hat\jmath</span> N. Its length is 50 N. ✓</div></details>
+<details class="check"><summary>5. What is <span class="m">\hat\jmath\times\hat\imath</span>? What is <span class="m">\hat k\times\hat\imath</span>?</summary><div><span class="m">\hat\jmath\times\hat\imath=-\hat k</span> (against the cycle). <span class="m">\hat k\times\hat\imath=\hat\jmath</span> (with it).</div></details>
+<details class="check"><summary><span class="m">6.\ \vec A=\hat\imath+2\hat\jmath,\ \vec B=3\hat\imath-\hat\jmath</span>. Find <span class="m">\vec A\times\vec B</span>.</summary><div>Both lie flat in the x–y plane, so only the <span class="m">\hat k</span> slot survives: (1)(−1) − (2)(3) = −7. So <span class="m">\vec A\times\vec B=-7\hat k</span>.</div></details>
+<details class="check"><summary>7. Why is <span class="m">\vec A\times\vec A=0</span>?</summary><div>A vector is parallel to itself, so θ = 0 and sin 0 = 0. There’s no area.</div></details>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p>Notes written while working through <a href="https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/">MIT OpenCourseWare 8.01SC</a>. Course materials © MIT, CC BY-NC-SA 4.0. Independent self-study, not affiliated with or endorsed by MIT.</p>
+<p><a href="../">Back to the tracker</a></p>
+</div></footer>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script>
+/* LEARN: typeset every math element, then wire up the theme button and new-tab links. */
+(function () {
+  function typeset(el, display) {
+    if (!window.katex) return;
+    try { katex.render(el.textContent, el, { displayMode: display, throwOnError: false }); } catch (e) {}
+  }
+  document.querySelectorAll(".m").forEach(function (el) { typeset(el, false); });
+  document.querySelectorAll(".md").forEach(function (el) { typeset(el, true); });
+  document.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+  var btn = document.getElementById("theme"), label = document.getElementById("theme-label");
+  function sync() { label.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark"; }
+  btn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

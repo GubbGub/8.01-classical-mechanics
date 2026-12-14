@@ -10,6 +10,7 @@
   progress.js     what I've finished. The public site reads this file.
   projects.js     the sims and projects listed on the page
   formulas.js     formula sheet, symbol key and each week's key ideas, in LaTeX
+  notes.js        my chapter notes (the pages live in notes/)
   vendor/katex/   KaTeX, which turns the LaTeX into typeset math
   publish.sh      commits and pushes changes
 
@@ -101,6 +102,17 @@ h1 { font-family: var(--display); font-size: clamp(40px, 7vw, 56px); line-height
 .progress-line b { color: var(--ink); font-weight: 600; }
 .track { height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+/* ---------- Φ mark ----------
+   LEARN: the logo is drawn with two SVG shapes (a ring and a line), so it needs no font and stays sharp at any size. */
+.title-row { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; }
+.title-row h1 { margin: 0; }
+.mark { flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--accent); display: grid; place-items: center; }
+.mark svg { width: 34px; height: 34px; }
+details.why { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
+details.why summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none; display: inline; }
+details.why summary::-webkit-details-marker { display: none; }
+details.why p { margin: 8px 0 0; max-width: 34em; }
 
 /* ---------- sections ---------- */
 section { padding-top: 56px; }
@@ -221,6 +233,7 @@ footer p { margin: 0 0 6px; }
 
 @media (max-width: 640px) {
   .hero { padding-top: 32px; }
+  .mark { width: 44px; height: 44px; border-radius: 11px; } .mark svg { width: 26px; height: 26px; }
   details.week > summary { grid-template-columns: 52px minmax(0,1fr) auto 12px; gap: 8px; }
   .refgrid, .fgrid { grid-template-columns: 1fr; }
   .row .m .dur { display: none; }
@@ -256,6 +269,7 @@ footer p { margin: 0 0 6px; }
   <div class="wrap">
     <a href="#now-h">Now</a>
     <a href="#weeks-h">Weeks</a>
+    <a href="#notes-h">Notes</a>
     <a href="#formulas">Formula sheet</a>
     <a href="#key">Symbol key</a>
     <a href="#ref-h">Textbook</a>
@@ -266,8 +280,15 @@ footer p { margin: 0 0 6px; }
 <main class="wrap">
   <div class="hero">
     <p class="eyebrow">MIT 8.01SC · Self-study</p>
-    <h1>Classical Mechanics</h1>
+    <div class="title-row">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="19" ry="14.5" fill="none" stroke="var(--on-accent)" stroke-width="5.5"/><path d="M32 4v56" stroke="var(--on-accent)" stroke-width="5.5" stroke-linecap="round"/></svg></span>
+      <h1>Classical Mechanics</h1>
+    </div>
     <p class="lede">I'm working through MIT's first physics course on OpenCourseWare, at my own pace. Every lecture, reading and problem set is here, along with the simulations I build from it.</p>
+    <details class="why">
+      <summary>Why Φ?</summary>
+      <p>You have the potential to do the work. In solid-state physics, Φ is the work function: the minimum energy needed to free an electron from a surface. Paired with its connection to the golden ratio (φ), it stands for inner potential, harmony, and having the energy it takes to break free.</p>
+    </details>
     <div class="progress">
       <div class="progress-line"><span id="p-left"></span><span id="p-right"></span></div>
       <div class="track"><i id="p-bar" style="width:0"></i></div>
@@ -284,6 +305,12 @@ footer p { margin: 0 0 6px; }
     <h2 id="weeks-h">Weeks</h2>
     <p class="sub">Each week: key ideas, lectures, readings, worked examples, and the problem set.</p>
     <div class="group" id="weeks"></div>
+  </section>
+
+  <section aria-labelledby="notes-h">
+    <h2 id="notes-h">Notes</h2>
+    <p class="sub">Chapters rewritten from the ground up: every step, the picture behind it, and a way to check it. No “it clearly follows.”</p>
+    <div id="notes"></div>
   </section>
 
   <section aria-labelledby="formulas-h" id="formulas">
@@ -328,6 +355,7 @@ footer p { margin: 0 0 6px; }
 <script src="progress.js"></script>
 <script src="projects.js"></script>
 <script src="formulas.js"></script>
+<script src="notes.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script>
 /* =================================================================
@@ -337,7 +365,7 @@ footer p { margin: 0 0 6px; }
    3. render() redraws the page from state. Every click changes state, then re-renders.
    ================================================================= */
 (function () {
-  var COURSE = window.COURSE || [], TEXTBOOK = window.TEXTBOOK || [], PROJECTS = window.PROJECTS || [];
+  var COURSE = window.COURSE || [], TEXTBOOK = window.TEXTBOOK || [], PROJECTS = window.PROJECTS || [], NOTES = window.NOTES || [];
   var OCW = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/";
   var KEY = "tracker801", EDIT_KEY = "tracker801-edit";
 
@@ -373,6 +401,7 @@ footer p { margin: 0 0 6px; }
   function fileUrl(f) { return OCW + f; }
   function chapterFile(n) { for (var i = 0; i < TEXTBOOK.length; i++) if (TEXTBOOK[i].n === n) return TEXTBOOK[i].f; return "mit8_01scs22_chapter" + n + ".pdf"; }
   function chapterTitle(n) { for (var i = 0; i < TEXTBOOK.length; i++) if (TEXTBOOK[i].n === n) return TEXTBOOK[i].t; return ""; }
+  function noteFor(n) { for (var i = 0; i < NOTES.length; i++) if (NOTES[i].ch === n) return NOTES[i]; return null; }
   function readId(sec) { return "read-L" + sec.n; }
   // LEARN: rough time guesses for anything without a video length.
   function minutesOf(it, sec) { if (sec.kind === "pset") return 25; return it.s ? Math.max(1, Math.round(it.s / 60)) : 5; }
@@ -500,6 +529,8 @@ footer p { margin: 0 0 6px; }
     if (!sec.reading) return "";
     var id = readId(sec), chs = sec.ch || [];
     var links = chs.map(function (n) { return '<a href="' + fileUrl(chapterFile(n)) + '" class="key">Ch. ' + n + ' PDF</a>'; }).join("");
+    // LEARN: if I've written notes for this chapter, link them next to the PDF.
+    chs.forEach(function (n) { var note = noteFor(n); if (note) links += '<a href="' + esc(note.link) + '" class="key">My notes</a>'; });
     return '<div class="row' + (isDone(id) ? " done" : "") + '">' + check(id, prefix) +
       '<div class="t">Read: ' + esc(chs.map(function (n) { return "Ch. " + n + ", " + chapterTitle(n); }).join(" · ")) +
       '<small>' + esc(sec.reading.join(" · ")) + '</small></div><div class="m">' + links + '</div></div>';
@@ -594,6 +625,14 @@ footer p { margin: 0 0 6px; }
         '<span class="k">' + esc(p.week ? "Week " + p.week : "8.01") + (p.status ? " · " + esc(p.status) : "") + '</span>' +
         '<h3>' + esc(p.title) + '</h3>' + (p.desc ? '<p>' + esc(p.desc) + '</p>' : "");
       return p.link ? '<a class="proj" href="' + esc(p.link) + '">' + inner + '</a>' : '<div class="proj">' + inner + '</div>';
+    }).join("") + '</div>';
+  }
+
+  function renderNotes() {
+    var el = $("notes");
+    if (!NOTES.length) { el.innerHTML = '<div class="empty">No notes yet.</div>'; return; }
+    el.innerHTML = '<div class="projects">' + NOTES.map(function (n) {
+      return '<a class="proj" href="' + esc(n.link) + '"><span class="k">Chapter ' + n.ch + '</span><h3>' + esc(n.title) + '</h3>' + (n.desc ? '<p>' + esc(n.desc) + '</p>' : "") + '</a>';
     }).join("") + '</div>';
   }
 
@@ -693,6 +732,7 @@ footer p { margin: 0 0 6px; }
   else document.body.classList.add("viewer");
   themeLabel();
   renderRef();
+  renderNotes();
   renderFormulas();
   render();
 })();
