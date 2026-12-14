@@ -109,10 +109,12 @@ h1 { font-family: var(--display); font-size: clamp(40px, 7vw, 56px); line-height
 .title-row h1 { margin: 0; }
 .mark { flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--accent); display: grid; place-items: center; }
 .mark svg { width: 34px; height: 34px; }
-details.why { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
-details.why summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none; display: inline; }
-details.why summary::-webkit-details-marker { display: none; }
-details.why p { margin: 8px 0 0; max-width: 34em; }
+/* LEARN: the "Why Φ" note at the bottom. Same mark as the title, smaller, with the explanation beside it. */
+.why { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 16px; align-items: start; background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 28px; }
+.why .mark { width: 44px; height: 44px; border-radius: 11px; } .why .mark svg { width: 26px; height: 26px; }
+.why h3 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
+.why .tag { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--accent); }
+.why p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 
 /* ---------- sections ---------- */
 section { padding-top: 56px; }
@@ -285,10 +287,6 @@ footer p { margin: 0 0 6px; }
       <h1>Classical Mechanics</h1>
     </div>
     <p class="lede">I'm working through MIT's first physics course on OpenCourseWare, at my own pace. Every lecture, reading and problem set is here, along with the simulations I build from it.</p>
-    <details class="why">
-      <summary>Why Φ?</summary>
-      <p>You have the potential to do the work. In solid-state physics, Φ is the work function: the minimum energy needed to free an electron from a surface. Paired with its connection to the golden ratio (φ), it stands for inner potential, harmony, and having the energy it takes to break free.</p>
-    </details>
     <div class="progress">
       <div class="progress-line"><span id="p-left"></span><span id="p-right"></span></div>
       <div class="track"><i id="p-bar" style="width:0"></i></div>
@@ -340,6 +338,14 @@ footer p { margin: 0 0 6px; }
 
 <footer>
   <div class="wrap">
+    <div class="why">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="19" ry="14.5" fill="none" stroke="var(--on-accent)" stroke-width="5.5"/><path d="M32 4v56" stroke="var(--on-accent)" stroke-width="5.5" stroke-linecap="round"/></svg></span>
+      <div>
+        <h3>Why Φ?</h3>
+        <p class="tag">You have the potential to do the work.</p>
+        <p>In solid-state physics, Φ is the work function: the minimum energy needed to free an electron from a surface. Paired with its connection to the golden ratio (φ), it stands for inner potential, harmony, and having the energy it takes to break free.</p>
+      </div>
+    </div>
     <div class="edit-row" id="edit-row" hidden>
       <button class="btn" type="button" id="save2">Save progress.js</button>
       <button class="btn" type="button" id="discard">Undo unsaved changes</button>
