@@ -7,5 +7,8 @@
 window.NOTES = [
   { ch: 3, title: "Vectors, from the ground up",
     desc: "Unit vectors, polar coordinates, components, tilted axes and the cross product, every step written out.",
-    link: "notes/ch03-vectors.html" }
+    link: "notes/ch03-vectors.html" },
+  { ch: 4, title: "Position and velocity, from the ground up",
+    desc: "Displacement vs. distance, average vs. instantaneous velocity, the mean value theorem, and the rocket example, step by step.",
+    link: "notes/ch04-kinematics-1d.html" }
 ];

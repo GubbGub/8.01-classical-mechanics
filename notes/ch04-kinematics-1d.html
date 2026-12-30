@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<!--
+  Chapter 4 notes, part 1: position and velocity in one dimension
+  LEARN: math is written as LaTeX inside <span class="m"> (inline) and <div class="md"> (on its own line).
+  The script at the bottom finds those elements and has KaTeX typeset them.
+  Diagrams are inline SVG. Their colors come from CSS classes (.v-ink, .v-acc ...), so dark mode recolors them too.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Position and velocity, from the ground up · 8.01 notes</title>
+<meta name="description" content="The first part of Chapter 4 of MIT 8.01, rewritten step by step: position, displacement, average and instantaneous velocity, the mean value theorem, and derivatives in kinematics.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<style>
+/* LEARN: same color variables as the tracker page, so the two feel like one site. */
+:root { --bg:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --ink-2:#6E6E73; --ink-3:#8E8E93; --sep:#E5E5EA; --fill:#EDEDF0;
+  --accent:#A31F34; --blue:#1F3A6B; --tint:#F7EEF0;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif; --radius:14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#000; --card:#1C1C1E; --ink:#F5F5F7; --ink-2:#A1A1A6; --ink-3:#78787E; --sep:#38383A; --fill:#2C2C2E; --accent:#FF5468; --blue:#8FB0E8; --tint:#2A1418; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#000; --card:#1C1C1E; --ink:#F5F5F7; --ink-2:#A1A1A6; --ink-3:#78787E; --sep:#38383A; --fill:#2C2C2E; --accent:#FF5468; --blue:#8FB0E8; --tint:#2A1418; color-scheme:dark; }
+*,*::before,*::after { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:6px; }
+.wrap { max-width:720px; margin:0 auto; padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px)); }
+.top .wrap { display:flex; justify-content:space-between; align-items:center; padding-block:16px; }
+.back { color:var(--ink); font-weight:600; font-size:15px; }
+.pill { font:inherit; font-size:13px; color:var(--ink); background:var(--fill); border:0; border-radius:999px; padding:6px 12px; cursor:pointer; }
+.hero { padding-block:48px 8px; }
+.eyebrow { font-size:14px; font-weight:600; color:var(--accent); margin:0 0 6px; }
+h1 { font-family:var(--display); font-size:clamp(36px,6.5vw,52px); line-height:1.05; letter-spacing:-.025em; margin:0 0 14px; }
+.lede { font-size:19px; color:var(--ink-2); margin:0 0 12px; }
+.meta { font-size:14px; color:var(--ink-3); margin:0; }
+.toc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 20px; background:var(--card); border-radius:var(--radius); padding:14px 18px; margin-top:28px; font-size:15px; }
+.toc a { color:var(--ink); padding:3px 0; } .toc a:hover { color:var(--accent); text-decoration:none; }
+section { padding-top:56px; scroll-margin-top:16px; }
+h2 { font-family:var(--display); font-size:28px; letter-spacing:-.02em; line-height:1.15; margin:0 0 12px; }
+h3 { font-size:18px; margin:28px 0 6px; }
+p { margin:0 0 14px; }
+ul, ol { padding-left:22px; margin:0 0 14px; } li { margin:4px 0; }
+.md { overflow-x:auto; overflow-y:hidden; padding:4px 0; margin:6px 0 14px; }
+.md .katex-display { margin:0; }
+.katex { font-size:1.08em; }
+.callout { background:var(--card); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:12px 16px; }
+.callout.big { font-size:18px; }
+.check-line { background:var(--fill); border-radius:10px; padding:10px 14px; font-size:16px; }
+.says { background:var(--card); border-radius:var(--radius); padding:14px 16px; margin:0 0 16px; font-size:16px; }
+.says p { margin:0; } .says .book { color:var(--ink-2); font-style:italic; margin-bottom:6px; }
+ol.steps { list-style:none; counter-reset:s; padding:0; }
+ol.steps > li { counter-increment:s; position:relative; padding-left:36px; margin:12px 0; }
+ol.steps > li::before { content:counter(s); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:var(--fill); color:var(--accent); font-weight:700; font-size:13px; display:grid; place-items:center; }
+.tbl { background:var(--card); border-radius:var(--radius); overflow-x:auto; margin:6px 0 16px; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th { text-align:left; font-size:12px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; padding:12px 14px 8px; }
+td { padding:10px 14px; border-top:1px solid var(--sep); vertical-align:top; }
+tbody tr:first-child td { border-top:0; } thead + tbody tr:first-child td { border-top:1px solid var(--sep); }
+.fig { margin:12px 0 18px; background:var(--card); border-radius:var(--radius); padding:12px; }
+.fig svg { width:100%; height:auto; display:block; }
+/* LEARN: SVG pieces get their colors from these classes. */
+.fig text { font-family:var(--sans); font-size:14px; fill:var(--ink); white-space:pre; }
+.fig .vec { font-family:"KaTeX_Math", Georgia, serif; font-style:italic; font-size:18px; }
+.fig .hatmark { font-style:normal; font-size:13px; }
+.fig .mute { fill:var(--ink-2); } .fig .strong { font-weight:600; }
+.fig .acc { fill:var(--accent); } .fig .blue { fill:var(--blue); }
+.fig .sub { font-size:12px; baseline-shift:sub; }
+.v-ink, .v-acc, .v-blue, .ax, .thin { fill:none; stroke-linecap:round; }
+.v-ink { stroke:var(--ink); stroke-width:2.4; } .v-acc { stroke:var(--accent); stroke-width:2.6; } .v-blue { stroke:var(--blue); stroke-width:2.4; }
+.ax { stroke:var(--ink-3); stroke-width:1.2; opacity:.7; } .thin { stroke:var(--ink-3); stroke-width:1.2; }
+.tip-ink { fill:var(--ink); } .tip-acc { fill:var(--accent); } .tip-blue { fill:var(--blue); } .tip-mute { fill:var(--ink-3); }
+.arc { fill:none; stroke:var(--ink-2); stroke-width:1.3; } .arc.blue { stroke:var(--blue); }
+.ring { fill:none; stroke:var(--ink-3); stroke-width:1.2; stroke-dasharray:4 4; } .ring.solid { stroke:var(--sep); stroke-width:3; stroke-dasharray:none; }
+.dot { fill:var(--ink); } .dot.blue { fill:var(--blue); }
+.area { fill:var(--tint); stroke:none; }
+.node { fill:var(--blue); } .fig .nodelbl { fill:var(--bg); font-weight:700; font-size:17px; }
+details.check { background:var(--card); border-radius:12px; margin:0 0 10px; }
+details.check summary { cursor:pointer; padding:12px 16px; font-weight:500; list-style:none; }
+details.check summary::-webkit-details-marker { display:none; }
+details.check summary::after { content:"Show"; float:right; color:var(--accent); font-size:14px; font-weight:500; }
+details.check[open] summary::after { content:"Hide"; }
+details.check > div { padding:0 16px 14px; color:var(--ink-2); }
+footer { padding-block:56px 48px; font-size:13px; color:var(--ink-3); } footer p { margin:0 0 6px; }
+@media (max-width:640px) { .toc { grid-template-columns:1fr; } body { font-size:16.5px; } }
+
+/* LEARN: a "result" box for the answer at the end of a worked example. */
+.boxed { background:var(--card); border:1.5px solid var(--accent); border-radius:var(--radius); padding:6px 16px; margin:8px 0 18px; }
+.boxed .md { margin:4px 0; }
+.stepcard { background:var(--card); border-radius:var(--radius); padding:14px 16px 4px; margin:0 0 12px; }
+.stepcard h4 { margin:0 0 2px; font-size:13px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.04em; }
+.stepcard p { margin:0 0 8px; font-size:16px; }
+.stepcard .md { margin:2px 0 10px; }
+.curve { fill:none; stroke:var(--ink); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.curve.hot { stroke:var(--accent); } .curve.cool { stroke:var(--blue); }
+.sec { fill:none; stroke:var(--blue); stroke-width:1.8; } .sec.faint { opacity:.35; } .sec.mid { opacity:.6; }
+.tan { fill:none; stroke:var(--accent); stroke-width:2.4; }
+.guide { stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 4; }
+.shade-a { fill:var(--fill); } .shade-b { fill:var(--tint); }
+.num td:not(:first-child), .num th:not(:first-child) { font-variant-numeric:tabular-nums; text-align:right; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="back" href="../">← 8.01 tracker</a>
+  <button class="pill" type="button" id="theme"><span id="theme-label">Dark</span></button>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">Notes · Chapter 4, part 1</p>
+  <h1>Position and velocity, from the ground up</h1>
+  <p class="lede">Week 1, Lesson 1. Most of this is ideas you already use, like where something is and how fast it’s going. The chapter makes them precise, and that precision is what the rest of the course is built on. Every worked example here is broken into steps, with a way to check the answer.</p>
+  <p class="meta">Source: <a href="https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter4.pdf">Dourmashkin, <i>Classical Mechanics: MIT 8.01 Course Notes</i>, Ch. 4, pp. 1–9</a>, and the Lesson 1 videos. Read alongside them, not instead of them.</p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#how">1 · How vs. why</a>
+  <a href="#setup">2 · Setting up a coordinate system</a>
+  <a href="#pos">3 · Position</a>
+  <a href="#disp">4 · Displacement and distance</a>
+  <a href="#avg">5 · Average velocity</a>
+  <a href="#inst">6 · Instantaneous velocity</a>
+  <a href="#mvt">7 · The mean value theorem</a>
+  <a href="#tools">8 · The derivative toolkit</a>
+  <a href="#rocket">9 · Worked example: the rocket</a>
+  <a href="#checks">10 · Check yourself</a>
+</nav>
+
+<section id="how">
+<h2>1 · How vs. why</h2>
+<p>Mechanics asks two questions about anything that moves:</p>
+<ul>
+<li><b>How does it move?</b> What path does it take, how fast, speeding up or slowing down? Describing the motion is <b>kinematics</b>.</li>
+<li><b>Why does it move that way?</b> What pushes or pulls it to change its motion? That’s <b>dynamics</b>.</li>
+</ul>
+<p>Newton’s second law connects the two:</p>
+<div class="md">\underbrace{\vec F}_{\text{why (dynamics)}}=\underbrace{m\,\vec a}_{\text{how (kinematics)}}</div>
+<p>This week is only the right side: describing motion precisely. Forces come in Week 2.</p>
+</section>
+
+<section id="setup">
+<h2>2 · Setting up a coordinate system</h2>
+<figure class="fig"><svg viewBox="0 0 600 170" role="img" aria-label="One-dimensional coordinate system with a position vector"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="40.0" y1="90.0" x2="560.0" y2="90.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="95" text-anchor="start">+x</text><line class="thin" x1="60" y1="85" x2="60" y2="95"/><line class="thin" x1="100" y1="85" x2="100" y2="95"/><line class="thin" x1="140" y1="85" x2="140" y2="95"/><line class="thin" x1="180" y1="85" x2="180" y2="95"/><line class="thin" x1="220" y1="85" x2="220" y2="95"/><line class="thin" x1="260" y1="85" x2="260" y2="95"/><line class="thin" x1="300" y1="85" x2="300" y2="95"/><line class="thin" x1="340" y1="85" x2="340" y2="95"/><line class="thin" x1="380" y1="85" x2="380" y2="95"/><line class="thin" x1="420" y1="85" x2="420" y2="95"/><line class="thin" x1="460" y1="85" x2="460" y2="95"/><line class="thin" x1="500" y1="85" x2="500" y2="95"/><line class="thin" x1="540" y1="85" x2="540" y2="95"/><text class="lbl mute" x="260" y="116" text-anchor="middle">0</text><line class="v-acc" x1="260.0" y1="90.0" x2="440.0" y2="90.0" marker-end="url(#ta)"/><circle class="dot" cx="440.0" cy="90" r="6"/><text class="vec acc" x="348" y="76" text-anchor="start">r(t)</text><text class="vec" x="440" y="116" text-anchor="middle">x(t)</text><line class="v-blue" x1="260.0" y1="136.0" x2="300.0" y2="136.0" marker-end="url(#tb)"/><text class="vec blue" x="272" y="162" text-anchor="start">i</text><text class="vec blue hatmark" x="273" y="150" text-anchor="start">^</text><text class="lbl mute" x="310" y="160" text-anchor="start">length 1, points toward +x</text><text class="lbl mute" x="40" y="30" text-anchor="start">Origin and positive direction are your choice.</text></svg></figure>
+<p>Before you can describe where a runner is, you need three things, the same ones as in Chapter 3:</p>
+<ol class="steps">
+<li><b>An origin.</b> The zero point. You can put it anywhere. The book calls this a free choice, and a good choice makes the math easier.</li>
+<li><b>A positive direction.</b> Which way counts as +x.</li>
+<li><b>A unit vector</b> <span class="m">\hat\imath</span>, length 1, pointing toward +x.</li>
+</ol>
+<p>The book calls this a <b>reference frame</b>. In one dimension it’s just a number line with an arrow on it.</p>
+</section>
+
+<section id="pos">
+<h2>3 · Position</h2>
+<p>A runner isn’t a point; arms and legs move around. So we track one point on them and call that their location.</p>
+<div class="md">\vec r(t)=x(t)\,\hat\imath</div>
+<p>Two things, easy to mix up:</p>
+<ul>
+<li><span class="m">x(t)</span>, the <b>position coordinate</b>, is a plain number that changes with time. It’s the component.</li>
+<li><span class="m">\vec r(t)</span>, the <b>position vector</b>, is the arrow from the origin to the runner. It’s that number times the direction <span class="m">\hat\imath</span>.</li>
+</ul>
+<p>This is the same split as <span class="m">A_x</span> versus <span class="m">A_x\hat\imath</span> in Chapter 3. The letter r comes from “radius,” and it’s used for position everywhere in physics.</p>
+<div class="tbl"><table><tbody>
+<tr><td><span class="m">x(t)&gt;0</span></td><td>the runner is on the positive side of the origin</td></tr>
+<tr><td><span class="m">x(t)=0</span></td><td>the runner is at the origin</td></tr>
+<tr><td><span class="m">x(t)&lt;0</span></td><td>the runner is on the negative side</td></tr>
+</tbody></table></div>
+<p>The starting position gets its own name: <span class="m">x_0\equiv x(t=0)</span>. The ≡ means “is defined as.”</p>
+</section>
+
+<section id="disp">
+<h2>4 · Displacement and distance</h2>
+<figure class="fig"><svg viewBox="0 0 600 185" role="img" aria-label="A runner goes from 10 m to 40 m and back to 30 m"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="40.0" y1="80.0" x2="560.0" y2="80.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="85" text-anchor="start">+x</text><line class="thin" x1="80" y1="74" x2="80" y2="86"/><text class="lbl mute" x="80" y="68" text-anchor="middle">0</text><circle class="dot" cx="190" cy="80" r="5"/><text class="lbl mute" x="190" y="68" text-anchor="middle">10 m</text><circle class="dot" cx="520" cy="80" r="5"/><text class="lbl mute" x="520" y="68" text-anchor="middle">40 m</text><circle class="dot" cx="410" cy="80" r="5"/><text class="lbl mute" x="410" y="68" text-anchor="middle">30 m</text><path class="curve" d="M190,52 C260,8 450,8 520,50" marker-end="url(#tk)"/><text class="lbl mute" x="355" y="16" text-anchor="middle">out 30 m</text><path class="curve" d="M520,90 C495,122 435,122 413,92" marker-end="url(#tk)"/><text class="lbl mute" x="532" y="114" text-anchor="start">back 10 m</text><line class="v-acc" x1="190.0" y1="152.0" x2="410.0" y2="152.0" marker-end="url(#ta)"/><text class="lbl acc" x="300" y="176" text-anchor="middle">displacement: +20 m î</text></svg></figure>
+<p><b>Displacement</b> is the change in position: where you ended minus where you started. It’s the “destination minus start” rule from Chapter 3.</p>
+<div class="md">\Delta\vec r=\vec r(t_2)-\vec r(t_1)=\big(x(t_2)-x(t_1)\big)\hat\imath=\Delta x\,\hat\imath</div>
+<p><b>Distance</b> is the length of the path you actually ran. It’s a scalar, and it’s never negative.</p>
+<p class="check-line"><b>Example:</b> a runner goes from 10 m out to 40 m, then turns back to 30 m. The distance is 30 + 10 = 40 m. The displacement is 30 − 10 = <b>+20 m</b>. The turnaround doesn’t count, because displacement only cares about start and finish.</p>
+<div class="tbl"><table><tbody>
+<tr><td><span class="m">\Delta x&gt;0</span></td><td>ended up farther along +x than you started</td></tr>
+<tr><td><span class="m">\Delta x=0</span></td><td>ended where you started: either a round trip, or you never moved</td></tr>
+<tr><td><span class="m">\Delta x&lt;0</span></td><td>ended up on the −x side of where you started</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="avg">
+<h2>5 · Average velocity</h2>
+<div class="md">v_{\text{ave}}=\frac{\Delta x}{\Delta t}\qquad\vec v_{\text{ave}}=\frac{\Delta x}{\Delta t}\,\hat\imath</div>
+<p>Displacement divided by the time it took. On a graph of x against t, it’s the <b>slope of the straight line</b> (the chord) connecting the start and end points.</p>
+<p class="callout"><b>Not the same as distance ÷ time.</b> The runner above covered 40 m but was displaced only 20 m. If that took 20 s, the average velocity is 1 m/s, while the distance ÷ time (average <i>speed</i>) is 2 m/s. A full lap of a track has an average velocity of zero.</p>
+</section>
+
+<section id="inst">
+<h2>6 · Instantaneous velocity</h2>
+<p>Average velocity hides what happens in between. To get the velocity at one instant, take the average over a shorter and shorter interval, and see what number it closes in on.</p>
+<figure class="fig"><svg viewBox="0 0 600 330" role="img" aria-label="Secant lines approaching the tangent line"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="60.0" y1="300.0" x2="560.0" y2="300.0" marker-end="url(#tg)"/><line class="ax" x1="70.0" y1="310.0" x2="70.0" y2="20.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="305" text-anchor="start">t</text><text class="lbl mute" x="60" y="14" text-anchor="start">x</text><polyline class="curve" points="70.0,289.6 73.9,289.6 77.9,289.5 81.8,289.4 85.8,289.3 89.7,289.2 93.6,289.0 97.6,288.8 101.5,288.5 105.5,288.2 109.4,287.9 113.4,287.6 117.3,287.2 121.2,286.8 125.2,286.3 129.1,285.8 133.1,285.3 137.0,284.8 140.9,284.2 144.9,283.6 148.8,282.9 152.8,282.2 156.7,281.5 160.7,280.8 164.6,280.0 168.5,279.2 172.5,278.3 176.4,277.4 180.4,276.5 184.3,275.6 188.2,274.6 192.2,273.6 196.1,272.5 200.1,271.4 204.0,270.3 208.0,269.2 211.9,268.0 215.8,266.7 219.8,265.5 223.7,264.2 227.7,262.9 231.6,261.5 235.5,260.2 239.5,258.7 243.4,257.3 247.4,255.8 251.3,254.3 255.3,252.7 259.2,251.1 263.1,249.5 267.1,247.9 271.0,246.2 275.0,244.5 278.9,242.7 282.9,240.9 286.8,239.1 290.7,237.3 294.7,235.4 298.6,233.4 302.6,231.5 306.5,229.5 310.4,227.5 314.4,225.4 318.3,223.3 322.3,221.2 326.2,219.1 330.2,216.9 334.1,214.7 338.0,212.4 342.0,210.1 345.9,207.8 349.9,205.5 353.8,203.1 357.7,200.6 361.7,198.2 365.6,195.7 369.6,193.2 373.5,190.6 377.4,188.0 381.4,185.4 385.3,182.8 389.3,180.1 393.2,177.4 397.2,174.6 401.1,171.8 405.0,169.0 409.0,166.1 412.9,163.3 416.9,160.3 420.8,157.4 424.8,154.4 428.7,151.4 432.6,148.3 436.6,145.2 440.5,142.1 444.5,139.0 448.4,135.8 452.3,132.5 456.3,129.3 460.2,126.0 464.2,122.7 468.1,119.3 472.0,115.9 476.0,112.5 479.9,109.1 483.9,105.6 487.8,102.0 491.8,98.5 495.7,94.9 499.6,91.3 503.6,87.6 507.5,83.9 511.5,80.2 515.4,76.5 519.4,72.7 523.3,68.8 527.2,65.0 531.2,61.1 535.1,57.2 539.1,53.2 543.0,49.2"/><line class="sec faint" x1="191.0" y1="291.4" x2="515.5" y2="84.3"/><circle class="dot blue" cx="488.0" cy="101.9" r="4"/><line class="sec mid" x1="191.0" y1="284.9" x2="405.5" y2="173.4"/><circle class="dot blue" cx="378.0" cy="187.7" r="4"/><line class="sec" x1="191.0" y1="280.4" x2="328.5" y2="220.2"/><circle class="dot blue" cx="301.0" cy="232.3" r="4"/><line class="tan" x1="136.0" y1="297.9" x2="422.0" y2="189.8"/><circle class="dot" cx="246.0" cy="256.3" r="5"/><text class="vec" x="252" y="278" text-anchor="start">t</text><text class="lbl blue" x="380" y="250" text-anchor="start">Blue: average velocity over</text><text class="lbl blue" x="380" y="268" text-anchor="start">shorter and shorter intervals.</text><text class="lbl acc" x="380" y="292" text-anchor="start">Red: the tangent they close in on.</text></svg></figure>
+<div class="md">v(t)=\lim_{\Delta t\to0}\frac{x(t+\Delta t)-x(t)}{\Delta t}=\frac{dx}{dt}</div>
+<p>That’s the definition of a derivative, the same limit as in calculus with Δt in place of h. Geometrically, it’s the slope of the <b>tangent line</b> at time t. The sign tells you which way you’re moving at that instant: positive is toward +x, zero is momentarily stopped, negative is toward −x.</p>
+<h3>Example 4.1, step by step</h3>
+<p>Position <span class="m">x(t)=x_0+\tfrac12bt^2</span>. Find v(t) straight from the definition.</p>
+<div class="stepcard"><h4>Step 1 · Position a moment later</h4><p>Replace t with t + Δt and expand the square.</p><div class="md">x(t+\Delta t)=x_0+\tfrac12b\left(t^2+2t\,\Delta t+\Delta t^2\right)</div></div>
+<div class="stepcard"><h4>Step 2 · Subtract the original position</h4><p>The x₀ and the ½bt² cancel. Only the new pieces survive.</p><div class="md">x(t+\Delta t)-x(t)=bt\,\Delta t+\tfrac12b\,\Delta t^2</div></div>
+<div class="stepcard"><h4>Step 3 · Divide by Δt</h4><p>Every term had a Δt, so one cancels.</p><div class="md">\frac{\Delta x}{\Delta t}=bt+\tfrac12b\,\Delta t</div></div>
+<div class="stepcard"><h4>Step 4 · Let Δt shrink to zero</h4><p>The ½bΔt term disappears. What’s left is the velocity.</p></div>
+<div class="boxed"><div class="md">v(t)=bt</div></div>
+<p><b>See it with numbers.</b> Take b = 2 and t = 3 s, so the answer should be bt = 6 m/s. The average velocity over [3, 3 + Δt] works out to 6 + Δt:</p>
+<div class="tbl num"><table>
+<thead><tr><th>Interval Δt</th><th>Average velocity</th></tr></thead>
+<tbody><tr><td>1 s</td><td>7 m/s</td></tr><tr><td>0.1 s</td><td>6.1 m/s</td></tr><tr><td>0.01 s</td><td>6.01 m/s</td></tr><tr><td>0.001 s</td><td>6.001 m/s</td></tr><tr><td>→ 0</td><td><b>6 m/s</b></td></tr></tbody>
+</table></div>
+<p>That closing-in is all a limit is.</p>
+</section>
+
+<section id="mvt">
+<h2>7 · The mean value theorem</h2>
+<p><b>In plain words:</b> if your average velocity over a trip was 60 mph, then at some moment during the trip your speedometer read exactly 60. You can’t average 60 without passing through 60 at least once.</p>
+<figure class="fig"><svg viewBox="0 0 600 335" role="img" aria-label="Mean value theorem: a tangent parallel to the chord at the midpoint time"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="60.0" y1="300.0" x2="560.0" y2="300.0" marker-end="url(#tg)"/><line class="ax" x1="70.0" y1="310.0" x2="70.0" y2="20.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="305" text-anchor="start">t</text><text class="lbl mute" x="60" y="14" text-anchor="start">x</text><polyline class="curve" points="70.0,281.6 73.9,281.1 77.9,280.6 81.8,280.0 85.8,279.4 89.7,278.8 93.6,278.1 97.6,277.4 101.5,276.7 105.5,276.0 109.4,275.2 113.4,274.4 117.3,273.5 121.2,272.7 125.2,271.8 129.1,270.9 133.1,269.9 137.0,268.9 140.9,267.9 144.9,266.9 148.8,265.8 152.8,264.7 156.7,263.6 160.7,262.4 164.6,261.2 168.5,260.0 172.5,258.8 176.4,257.5 180.4,256.2 184.3,254.8 188.2,253.5 192.2,252.1 196.1,250.7 200.1,249.2 204.0,247.7 208.0,246.2 211.9,244.7 215.8,243.1 219.8,241.5 223.7,239.9 227.7,238.2 231.6,236.5 235.5,234.8 239.5,233.0 243.4,231.3 247.4,229.4 251.3,227.6 255.3,225.7 259.2,223.8 263.1,221.9 267.1,220.0 271.0,218.0 275.0,216.0 278.9,213.9 282.9,211.8 286.8,209.7 290.7,207.6 294.7,205.4 298.6,203.2 302.6,201.0 306.5,198.8 310.4,196.5 314.4,194.2 318.3,191.8 322.3,189.5 326.2,187.1 330.2,184.6 334.1,182.2 338.0,179.7 342.0,177.2 345.9,174.6 349.9,172.1 353.8,169.4 357.7,166.8 361.7,164.1 365.6,161.5 369.6,158.7 373.5,156.0 377.4,153.2 381.4,150.4 385.3,147.5 389.3,144.7 393.2,141.8 397.2,138.8 401.1,135.9 405.0,132.9 409.0,129.9 412.9,126.8 416.9,123.7 420.8,120.6 424.8,117.5 428.7,114.3 432.6,111.1 436.6,107.9 440.5,104.6 444.5,101.4 448.4,98.0 452.3,94.7 456.3,91.3 460.2,87.9 464.2,84.5 468.1,81.0 472.0,77.5 476.0,74.0 479.9,70.5 483.9,66.9 487.8,63.3 491.8,59.6 495.7,56.0 499.6,52.3 503.6,48.5 507.5,44.8 511.5,41.0 515.4,37.2 519.4,33.3 523.3,29.4 527.2,25.5 531.2,21.6 535.1,17.6 539.1,13.6 543.0,9.6"/><line class="sec" x1="158.0" y1="263.2" x2="488.0" y2="63.1"/><line class="tan" x1="180.0" y1="275.7" x2="466.0" y2="102.3"/><line class="guide" x1="158.0" y1="263.2" x2="158.0" y2="300"/><text class="vec" x="158" y="320" text-anchor="middle">tᵢ</text><circle class="dot blue" cx="158.0" cy="263.2" r="4.5"/><line class="guide" x1="323.0" y1="189.0" x2="323.0" y2="300"/><text class="vec" x="323" y="320" text-anchor="middle">t₁</text><circle class="dot" cx="323.0" cy="189.0" r="4.5"/><line class="guide" x1="488.0" y1="63.1" x2="488.0" y2="300"/><text class="vec" x="488" y="320" text-anchor="middle">t_f</text><circle class="dot blue" cx="488.0" cy="63.1" r="4.5"/><text class="lbl blue" x="90" y="60" text-anchor="start">Blue: average velocity (the chord).</text><text class="lbl acc" x="90" y="80" text-anchor="start">Red: the tangent at t₁ has the same slope.</text><text class="lbl mute" x="90" y="100" text-anchor="start">For this x(t), t₁ is exactly halfway.</text></svg></figure>
+<h3>Example 4.2, step by step</h3>
+<p>Position <span class="m">x(t)=x_0+v_0t+\tfrac12bt^2</span>, so the velocity is <span class="m">v(t)=v_0+bt</span>. Over the interval from <span class="m">t_i</span> to <span class="m">t_f</span>:</p>
+<div class="stepcard"><h4>Step 1 · Displacement</h4><p>Plug in both times and subtract. The x₀ cancels.</p><div class="md">\Delta x=v_0(t_f-t_i)+\tfrac12b\left(t_f^2-t_i^2\right)</div></div>
+<div class="stepcard"><h4>Step 2 · The move that looks like magic: difference of squares</h4><p>Factor the squared part. Now both terms share a (t_f − t_i).</p><div class="md">t_f^2-t_i^2=(t_f-t_i)(t_f+t_i)</div><div class="md">\Delta x=(t_f-t_i)\left[v_0+\tfrac12b(t_f+t_i)\right]</div></div>
+<div class="stepcard"><h4>Step 3 · Average velocity</h4><p>Divide by the time interval (t_f − t_i). It cancels.</p><div class="md">v_{\text{ave}}=v_0+\tfrac12b(t_f+t_i)</div></div>
+<div class="stepcard"><h4>Step 4 · When does the speedometer match?</h4><p>Set the instantaneous velocity equal to the average and solve for the time.</p><div class="md">v_0+bt_1=v_0+\tfrac12b(t_f+t_i)</div></div>
+<div class="boxed"><div class="md">t_1=\frac{t_i+t_f}{2}\quad\text{(exactly halfway)}</div></div>
+<p class="callout"><b>Heads up:</b> the label in the book’s Figure 4.6 reads <span class="m">(t_f-t_i)/2</span>. That’s a typo; Eq. (4.3.20) has it right, with a plus sign.</p>
+<h3>Where the triangle comes from</h3>
+<figure class="fig"><svg viewBox="0 0 600 295" role="img" aria-label="Area under a straight velocity graph split into a rectangle and a triangle"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="70.0" y1="260.0" x2="560.0" y2="260.0" marker-end="url(#tg)"/><line class="ax" x1="80.0" y1="270.0" x2="80.0" y2="20.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="265" text-anchor="start">t</text><text class="lbl mute" x="70" y="14" text-anchor="start">v</text><polygon class="shade-a" points="175.0,260 498.00000000000006,260 498.00000000000006,176.39999999999998 175.0,176.39999999999998"/><polygon class="shade-b" points="175.0,176.39999999999998 498.00000000000006,176.39999999999998 498.00000000000006,47.19999999999999"/><polyline class="curve" points="80.0,214.4 83.9,212.8 87.8,211.3 91.6,209.7 95.5,208.2 99.4,206.6 103.3,205.1 107.2,203.5 111.0,202.0 114.9,200.4 118.8,198.9 122.7,197.3 126.6,195.8 130.4,194.2 134.3,192.7 138.2,191.1 142.1,189.6 145.9,188.0 149.8,186.5 153.7,184.9 157.6,183.4 161.5,181.8 165.3,180.3 169.2,178.7 173.1,177.2 177.0,175.6 180.9,174.1 184.7,172.5 188.6,171.0 192.5,169.4 196.4,167.9 200.3,166.3 204.1,164.7 208.0,163.2 211.9,161.6 215.8,160.1 219.7,158.5 223.5,157.0 227.4,155.4 231.3,153.9 235.2,152.3 239.0,150.8 242.9,149.2 246.8,147.7 250.7,146.1 254.6,144.6 258.4,143.0 262.3,141.5 266.2,139.9 270.1,138.4 274.0,136.8 277.8,135.3 281.7,133.7 285.6,132.2 289.5,130.6 293.4,129.1 297.2,127.5 301.1,126.0 305.0,124.4 308.9,122.9 312.8,121.3 316.6,119.7 320.5,118.2 324.4,116.6 328.3,115.1 332.1,113.5 336.0,112.0 339.9,110.4 343.8,108.9 347.7,107.3 351.5,105.8 355.4,104.2 359.3,102.7 363.2,101.1 367.1,99.6 370.9,98.0 374.8,96.5 378.7,94.9 382.6,93.4 386.5,91.8 390.3,90.3 394.2,88.7 398.1,87.2 402.0,85.6 405.9,84.1 409.7,82.5 413.6,81.0 417.5,79.4 421.4,77.9 425.2,76.3 429.1,74.8 433.0,73.2 436.9,71.6 440.8,70.1 444.6,68.5 448.5,67.0 452.4,65.4 456.3,63.9 460.2,62.3 464.0,60.8 467.9,59.2 471.8,57.7 475.7,56.1 479.6,54.6 483.4,53.0 487.3,51.5 491.2,49.9 495.1,48.4 498.9,46.8 502.8,45.3 506.7,43.7 510.6,42.2 514.5,40.6 518.3,39.1 522.2,37.5 526.1,36.0 530.0,34.4 533.9,32.9 537.7,31.3 541.6,29.8 545.5,28.2"/><text class="lbl" x="336" y="223" text-anchor="middle">rectangle: v(tᵢ) × Δt</text><text class="lbl acc" x="486" y="142" text-anchor="end">triangle: ½ × Δt × (bΔt)</text><text class="vec" x="175" y="280" text-anchor="middle">tᵢ</text><text class="vec" x="498" y="280" text-anchor="middle">t_f</text><text class="lbl mute" x="120" y="40" text-anchor="start">Area under v(t) = displacement.</text></svg></figure>
+<p>Look at the same motion on a velocity graph. Since v = v₀ + bt is a straight line, the area under it from tᵢ to t_f is the displacement. That area splits into a rectangle and a triangle on top, and the triangle’s ½ × base × height is where the ½ in ½bt² comes from. Two consequences:</p>
+<ul>
+<li>For a straight-line velocity graph, the average height is the height at the middle time. That’s why t₁ landed exactly halfway.</li>
+<li>It’s also why the average velocity equals the plain average of the start and end velocities, <span class="m">\tfrac12\big(v(t_i)+v(t_f)\big)</span>, <b>in this case only</b>.</li>
+</ul>
+<p class="callout"><b>The book’s warning, translated:</b> averaging the start and end velocities only works when velocity changes at a constant rate. A car that floors it and then cruises has a curved velocity graph, and the shortcut fails. The safe definition is always displacement ÷ time.</p>
+</section>
+
+<section id="tools">
+<h2>8 · The derivative toolkit</h2>
+<p>Example 4.1 showed the pattern behind the most-used rule: <span class="m">\tfrac12bt^2</span> became <span class="m">bt</span>. The exponent came down in front, and the power dropped by one.</p>
+<div class="md">\frac{d}{dt}\left(At^n\right)=nAt^{n-1}</div>
+<p>Constants (letters that aren’t t) just ride along. A lone constant, like x₀, has derivative zero, because a starting position doesn’t change. The course gives these five:</p>
+<div class="tbl"><table>
+<thead><tr><th>If x(t) =</th><th>then dx/dt =</th></tr></thead>
+<tbody>
+<tr><td><span class="m">At^n</span></td><td><span class="m">nAt^{n-1}</span></td></tr>
+<tr><td><span class="m">Ae^{bt}</span></td><td><span class="m">Abe^{bt}</span></td></tr>
+<tr><td><span class="m">A\ln(b+ct)</span></td><td><span class="m">\dfrac{Ac}{b+ct}</span></td></tr>
+<tr><td><span class="m">A\sin(b+ct)</span></td><td><span class="m">Ac\cos(b+ct)</span></td></tr>
+<tr><td><span class="m">A\cos(b+ct)</span></td><td><span class="m">-Ac\sin(b+ct)</span></td></tr>
+</tbody></table></div>
+<p>In the last four, the c (or b) that pops out front comes from the chain rule: how fast the inside changes.</p>
+<p>Velocity is the derivative of position, and acceleration is the derivative of velocity. So acceleration is the <b>second</b> derivative of position: take the derivative twice.</p>
+<div class="md">v=\frac{dx}{dt}\qquad a=\frac{dv}{dt}=\frac{d^2x}{dt^2}</div>
+</section>
+
+<section id="rocket">
+<h2>9 · Worked example: the rocket</h2>
+<p>A model rocket launches straight up from rest at t = 0. Until its fuel burns out at <span class="m">t_0</span>, its height is:</p>
+<div class="md">y(t)=\tfrac12(a_0-g)\,t^2-\frac{1}{30}\frac{a_0}{t_0^4}\,t^6\qquad(0&lt;t&lt;t_0)</div>
+<p>Here a₀ is a positive constant with a₀ > g. <b>Find a(t).</b></p>
+<p class="callout"><b>Strategy:</b> a₀, g and t₀ are fixed numbers; only t changes. Acceleration is the second derivative, so use the power rule twice.</p>
+<div class="stepcard"><h4>Step 1 · Velocity (first derivative)</h4><p>Power rule on each term: t² becomes 2t, and t⁶ becomes 6t⁵.</p><div class="md">v(t)=\tfrac12(a_0-g)(2t)-\frac{1}{30}\frac{a_0}{t_0^4}(6t^5)</div><div class="md">v(t)=(a_0-g)\,t-\frac15\frac{a_0}{t_0^4}\,t^5</div></div>
+<div class="stepcard"><h4>Step 2 · Acceleration (second derivative)</h4><p>Again: t becomes 1, and t⁵ becomes 5t⁴. The 5 cancels the ⅕.</p><div class="md">a(t)=(a_0-g)-\frac{a_0}{t_0^4}\,t^4</div></div>
+<div class="boxed"><div class="md">a(t)=(a_0-g)-a_0\left(\frac{t}{t_0}\right)^4</div></div>
+<figure class="fig"><svg viewBox="0 0 600 300" role="img" aria-label="Rocket acceleration falling from a0 minus g to minus g at burnout"><defs>
+<marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
+<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-blue" d="M0,0L10,5L0,10z"/></marker>
+<marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip-mute" d="M0,0L10,5L0,10z"/></marker>
+</defs><line class="ax" x1="80.0" y1="160.0" x2="560.0" y2="160.0" marker-end="url(#tg)"/><line class="ax" x1="90.0" y1="290.0" x2="90.0" y2="30.0" marker-end="url(#tg)"/><text class="lbl mute" x="566" y="165" text-anchor="start">t</text><text class="lbl mute" x="80" y="24" text-anchor="start">a</text><polyline class="curve hot" points="90.0,55.0 93.5,55.0 97.0,55.0 100.5,55.0 104.0,55.0 107.5,55.0 111.0,55.0 114.5,55.0 118.0,55.0 121.5,55.0 125.0,55.0 128.5,55.0 132.0,55.0 135.5,55.0 139.0,55.0 142.5,55.1 146.0,55.1 149.5,55.1 153.0,55.1 156.5,55.1 160.0,55.2 163.5,55.2 167.0,55.2 170.5,55.3 174.0,55.3 177.5,55.4 181.0,55.5 184.5,55.5 188.0,55.6 191.5,55.7 195.0,55.8 198.5,55.9 202.0,56.1 205.5,56.2 209.0,56.4 212.5,56.5 216.0,56.7 219.5,56.9 223.0,57.1 226.5,57.3 230.0,57.6 233.5,57.9 237.0,58.2 240.5,58.5 244.0,58.8 247.5,59.2 251.0,59.5 254.5,59.9 258.0,60.4 261.5,60.8 265.0,61.3 268.5,61.9 272.0,62.4 275.5,63.0 279.0,63.6 282.5,64.3 286.0,65.0 289.5,65.7 293.0,66.5 296.5,67.3 300.0,68.1 303.5,69.0 307.0,70.0 310.5,71.0 314.0,72.0 317.5,73.1 321.0,74.2 324.5,75.4 328.0,76.7 331.5,78.0 335.0,79.3 338.5,80.7 342.0,82.2 345.5,83.8 349.0,85.4 352.5,87.0 356.0,88.8 359.5,90.6 363.0,92.5 366.5,94.4 370.0,96.5 373.5,98.6 377.0,100.8 380.5,103.1 384.0,105.4 387.5,107.9 391.0,110.4 394.5,113.0 398.0,115.7 401.5,118.5 405.0,121.4 408.5,124.4 412.0,127.6 415.5,130.8 419.0,134.1 422.5,137.5 426.0,141.0 429.5,144.7 433.0,148.4 436.5,152.3 440.0,156.3 443.5,160.4 447.0,164.6 450.5,169.0 454.0,173.5 457.5,178.1 461.0,182.9 464.5,187.7 468.0,192.8 471.5,198.0 475.0,203.3 478.5,208.7 482.0,214.4 485.5,220.1 489.0,226.0 492.5,232.1 496.0,238.4 499.5,244.8 503.0,251.3 506.5,258.1 510.0,265.0"/><line class="guide" x1="510" y1="265" x2="510" y2="160"/><text class="vec" x="510" y="150" text-anchor="middle">t₀</text><line class="guide" x1="90" y1="265" x2="510" y2="265"/><circle class="dot" cx="90" cy="55" r="5"/><circle class="dot" cx="510" cy="265" r="5"/><text class="lbl" x="100" y="45" text-anchor="start">a₀ − g: engine beats gravity</text><text class="lbl" x="500" y="291" text-anchor="end">−g at burnout: free fall</text><text class="lbl mute" x="110" y="250" text-anchor="start">Thrust fades smoothly as the fuel runs out.</text></svg></figure>
+<h3>Check it</h3>
+<div class="tbl"><table><tbody>
+<tr><td style="white-space:nowrap"><b>At t = 0</b></td><td>a = a₀ − g. The engine pushes up with a₀ and gravity pulls down with g. Since a₀ > g, the rocket lifts off. ✓</td></tr>
+<tr><td style="white-space:nowrap"><b>At t = t₀</b></td><td>(t/t₀)⁴ = 1, so a = a₀ − g − a₀ = −g. The fuel just ran out and only gravity is left. ✓</td></tr>
+<tr><td style="white-space:nowrap"><b>At t = 0</b></td><td>y = 0 and v = 0: on the ground, at rest, as the problem says. ✓</td></tr>
+</tbody></table></div>
+<p>The strange t⁶ term was chosen so the thrust fades smoothly to nothing exactly at burnout. Checking the endpoints like this, against what has to be true physically, is the habit that catches most mistakes on problem sets.</p>
+</section>
+
+<section id="checks">
+<h2>10 · Check yourself</h2>
+<p>Try each one before opening it.</p>
+<details class="check"><summary>1. A runner stands at x = −5 m. What’s their position vector?</summary><div><span class="m">\vec r=-5\,\hat\imath</span> m: five meters from the origin, on the negative side.</div></details>
+<details class="check"><summary>2. A runner goes 30 m out and 30 m back in 12 s. Displacement, distance, average velocity?</summary><div>Displacement 0, distance 60 m, average velocity 0. (Average speed would be 5 m/s.)</div></details>
+<details class="check"><summary>3. Using the Example 4.1 pattern, what’s the velocity for <span class="m">x(t)=3t^2</span>?</summary><div><span class="m">v(t)=6t</span>. The power rule: bring the 2 down, lower the power by one.</div></details>
+<details class="check"><summary>4. <span class="m">x(t)=4+2t+t^2</span> (meters, seconds). Find the average velocity from t = 1 to t = 3, then the time when v(t) equals it.</summary><div>x(3) = 19 and x(1) = 7, so v_ave = 12 ÷ 2 = 6 m/s. Since <span class="m">v(t)=2+2t</span>, v = 6 at t = 2 s: exactly halfway, as the mean value theorem example predicts.</div></details>
+<details class="check"><summary>5. Rocket: what’s the velocity at burnout, <span class="m">v(t_0)</span>? When is the rocket still going up then?</summary><div><span class="m">v(t_0)=(a_0-g)t_0-\tfrac15a_0t_0=\left(\tfrac45a_0-g\right)t_0</span>. It’s still going up if <span class="m">\tfrac45a_0&gt;g</span>, that is, if <span class="m">a_0&gt;\tfrac54g</span>.</div></details>
+<details class="check"><summary>6. Why can’t you always find average velocity by averaging the start and end velocities?</summary><div>That only works when velocity changes at a constant rate (a straight-line v–t graph). In general, use displacement ÷ time.</div></details>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p>Notes written while working through <a href="https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/">MIT OpenCourseWare 8.01SC</a>. Course materials © MIT, CC BY-NC-SA 4.0. Independent self-study, not affiliated with or endorsed by MIT.</p>
+<p><a href="ch03-vectors.html">← Chapter 3 notes</a> · <a href="../">Back to the tracker</a></p>
+</div></footer>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script>
+/* LEARN: typeset every math element, then wire up the theme button and new-tab links. */
+(function () {
+  function typeset(el, display) {
+    if (!window.katex) return;
+    try { katex.render(el.textContent, el, { displayMode: display, throwOnError: false }); } catch (e) {}
+  }
+  document.querySelectorAll(".m").forEach(function (el) { typeset(el, false); });
+  document.querySelectorAll(".md").forEach(function (el) { typeset(el, true); });
+  document.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+  var btn = document.getElementById("theme"), label = document.getElementById("theme-label");
+  function sync() { label.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark"; }
+  btn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
