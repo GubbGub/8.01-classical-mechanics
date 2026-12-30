@@ -18,5 +18,13 @@ window.PROJECTS = [
     desc: "Manim animation: why a position formula built from a constant acceleration gives back that acceleration after two derivatives.",
     link: "sims/peeling-derivatives/peeling-derivatives.mp4",
     image: "sims/peeling-derivatives/preview.png"
+  },
+  {
+    title: "The mean value theorem",
+    week: 1,
+    status: "Done",
+    desc: "Manim animation of Example 4.2: why averaging 60 means you hit 60, and why that moment lands exactly halfway.",
+    link: "sims/mean-value-theorem/mean-value-theorem.mp4",
+    image: "sims/mean-value-theorem/preview.png"
   }
 ];

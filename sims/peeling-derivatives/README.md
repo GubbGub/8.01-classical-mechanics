@@ -8,9 +8,11 @@ A position formula like x = ½bt² is built from a constant acceleration b. Each
 2. Differences of the positions (velocity), then differences of those (acceleration = 2 every time).
 3. Stacked x, v and a graphs: the slope of each graph is the height of the one below it.
 
-Then the same thing in symbols.
+4. The same thing in symbols.
 
-**Watch:** `peeling-derivatives.mp4` (66 s)
+**Watch:** `peeling-derivatives.mp4` (about 2 min), also embedded in the Chapter 4 notes.
+
+Shared colors and fonts live in `../site_style.py` so every sim matches the website.
 
 **Run it yourself** (Manim Community 0.19+):
 

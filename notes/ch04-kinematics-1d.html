@@ -107,6 +107,9 @@ footer { padding-block:56px 48px; font-size:13px; color:var(--ink-3); } footer p
 .tan { fill:none; stroke:var(--accent); stroke-width:2.4; }
 .guide { stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 4; }
 .shade-a { fill:var(--fill); } .shade-b { fill:var(--tint); }
+.video { margin:12px 0 18px; }
+.video video { width:100%; display:block; border-radius:var(--radius); background:#000; aspect-ratio:16/9; }
+.video figcaption { font-size:14px; color:var(--ink-3); margin-top:8px; }
 .num td:not(:first-child), .num th:not(:first-child) { font-variant-numeric:tabular-nums; text-align:right; }
 </style>
 </head>
@@ -240,6 +243,8 @@ footer { padding-block:56px 48px; font-size:13px; color:var(--ink-3); } footer p
 <section id="mvt">
 <h2>7 · The mean value theorem</h2>
 <p><b>In plain words:</b> if your average velocity over a trip was 60 mph, then at some moment during the trip your speedometer read exactly 60. You can’t average 60 without passing through 60 at least once.</p>
+<figure class="video"><video controls preload="metadata" playsinline poster="../sims/mean-value-theorem/preview.png" src="../sims/mean-value-theorem/mean-value-theorem.mp4"></video>
+<figcaption>Watch first (2 min): the speedometer question, the chord and the tangent, why the moment lands halfway, then the algebra.</figcaption></figure>
 <figure class="fig"><svg viewBox="0 0 600 335" role="img" aria-label="Mean value theorem: a tangent parallel to the chord at the midpoint time"><defs>
 <marker id="tk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-ink" d="M0,0L10,5L0,10z"/></marker>
 <marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip-acc" d="M0,0L10,5L0,10z"/></marker>
@@ -286,6 +291,9 @@ footer { padding-block:56px 48px; font-size:13px; color:var(--ink-3); } footer p
 <p>In the last four, the c (or b) that pops out front comes from the chain rule: how fast the inside changes.</p>
 <p>Velocity is the derivative of position, and acceleration is the derivative of velocity. So acceleration is the <b>second</b> derivative of position: take the derivative twice.</p>
 <div class="md">v=\frac{dx}{dt}\qquad a=\frac{dv}{dt}=\frac{d^2x}{dt^2}</div>
+<p><b>Why does b survive two derivatives?</b> Because the position formula was built from it. Each derivative peels off one layer until only the acceleration is left.</p>
+<figure class="video"><video controls preload="metadata" playsinline poster="../sims/peeling-derivatives/preview.png" src="../sims/peeling-derivatives/peeling-derivatives.mp4"></video>
+<figcaption>Peeling the layers (2 min): the same idea on a track, in a table of differences, on stacked graphs, and in symbols.</figcaption></figure>
 </section>
 
 <section id="rocket">
