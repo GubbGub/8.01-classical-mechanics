@@ -19,6 +19,23 @@ BLUE = "#8FB0E8"      # the notes pages' blue
 BODY = "Inter"
 DISPLAY = "Inter Display"
 
+# LEARN: subtitles are typeset with XeLaTeX so words come out in Inter (like the site's text)
+# and anything between $...$ comes out as real math (like KaTeX on the site), on one baseline.
+SANS = TexTemplate(
+    tex_compiler="xelatex",
+    output_format=".xdv",
+    documentclass=r"\documentclass[preview,varwidth=80cm]{standalone}",
+    # Inter has tall lowercase letters, so math is set ~15% larger to sit evenly beside it.
+    preamble=r"\usepackage{amsmath}\usepackage{amssymb}\usepackage{fontspec}\setmainfont{Inter}"
+             r"\DeclareMathSizes{10}{11.6}{8.5}{7}",
+)
+
+
+def line_of(text, size=30, color=INK):
+    """One line of words with inline $math$, typeset together."""
+    return Tex(text, tex_template=SANS, font_size=size, color=color)
+
+
 W = config.frame_width
 H = config.frame_height
 
@@ -43,8 +60,8 @@ class Narrated(Scene):
         self._sub = None
         self._head = None
 
-    def say(self, text, hold=None, color=INK2):
-        new = words(text, 25, color).to_edge(DOWN, buff=0.5)
+    def say(self, text, hold=None, color=INK):
+        new = line_of(text, 30, color).to_edge(DOWN, buff=0.45)
         if new.width > W - 1.2:
             new.scale_to_fit_width(W - 1.2)
         if self._sub is None:
@@ -75,7 +92,7 @@ class Narrated(Scene):
     def title_card(self, eyebrow, title, sub):
         e = words(eyebrow.upper(), 20, ACC, weight=SEMIBOLD)
         t = words(title, 60, INK, weight=BOLD, font=DISPLAY)
-        s = words(sub, 28, INK2)
+        s = line_of(sub, 34, INK2)
         g = VGroup(e, t, s).arrange(DOWN, aligned_edge=LEFT, buff=0.28).move_to(ORIGIN).to_edge(LEFT, buff=1.2)
         self.play(LaggedStart(*[FadeIn(m, shift=UP * 0.15) for m in g], lag_ratio=0.2), run_time=1.4)
         self.wait(2.2)

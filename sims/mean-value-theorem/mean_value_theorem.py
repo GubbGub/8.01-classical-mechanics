@@ -72,13 +72,13 @@ class MeanValueTheorem(Narrated):
     # ------------------------------------------------------ 2. position graph
     def position_graph(self):
         self.head("2 · On the position graph", "Chord slope = tangent slope, somewhere")
-        ax = axes(4.4, 16, 7.4, 4.3, y_step=4).move_to(LEFT * 1.9 + DOWN * 0.35)
+        ax = axes(4.4, 16, 7.4, 3.9, y_step=4).move_to(LEFT * 1.9 + UP * 0.2)
         lt = words("t", 20, INK3).next_to(ax.x_axis, RIGHT, buff=0.15)
         lx = words("x", 20, INK3).next_to(ax.y_axis, UP, buff=0.12)
         curve = ax.plot(x, x_range=[0, 4.4], color=INK, stroke_width=4)
         self.play(Create(ax), FadeIn(lt), FadeIn(lx), run_time=0.8)
         self.play(Create(curve), run_time=1.4)
-        self.say("Here’s the position of an object that speeds up steadily: x = x₀ + v₀t + ½bt².")
+        self.say(r"Here’s the position of an object that speeds up steadily: $x = x_0 + v_0t + \tfrac12 bt^2$.")
 
         pi, pf = ax.c2p(TI, x(TI)), ax.c2p(TF, x(TF))
         di, df = Dot(pi, color=BLUE, radius=0.08), Dot(pf, color=BLUE, radius=0.08)
@@ -87,7 +87,7 @@ class MeanValueTheorem(Narrated):
         li = MathTex(r"t_i", font_size=36, color=INK).next_to(ax.c2p(TI, 0), DOWN, buff=0.15)
         lf = MathTex(r"t_f", font_size=36, color=INK).next_to(ax.c2p(TF, 0), DOWN, buff=0.15)
         self.play(FadeIn(di), FadeIn(df), Create(gi), Create(gf), FadeIn(li), FadeIn(lf))
-        self.say("Pick a start time and an end time.", hold=1.4)
+        self.say(r"Pick a start time $t_i$ and an end time $t_f$.", hold=1.4)
 
         chord = Line(pi, pf, color=BLUE, stroke_width=4)
         self.play(Create(chord))
@@ -115,10 +115,10 @@ class MeanValueTheorem(Narrated):
         g1 = DashedLine(ax.c2p(T1, x(T1)), ax.c2p(T1, 0), color=INK3, stroke_width=1.5, dash_length=0.06)
         l1 = MathTex(r"t_1", font_size=36, color=ACC).next_to(ax.c2p(T1, 0), DOWN, buff=0.15)
         self.play(Create(match), Create(g1), FadeIn(l1))
-        self.say("Here the tangent is parallel to the chord: the speedometer reads exactly the average.", hold=2.8)
+        self.say(r"At $t_1$ the tangent is parallel to the chord: the speedometer reads exactly the average.", hold=2.8)
 
-        b1 = BraceBetweenPoints(ax.c2p(TI, 0), ax.c2p(T1, 0), DOWN, color=INK2).shift(DOWN * 0.55)
-        b2 = BraceBetweenPoints(ax.c2p(T1, 0), ax.c2p(TF, 0), DOWN, color=INK2).shift(DOWN * 0.55)
+        b1 = BraceBetweenPoints(ax.c2p(TI, 0), ax.c2p(T1, 0), DOWN, color=INK2).shift(DOWN * 0.5)
+        b2 = BraceBetweenPoints(ax.c2p(T1, 0), ax.c2p(TF, 0), DOWN, color=INK2).shift(DOWN * 0.5)
         self.play(FadeIn(b1), FadeIn(b2))
         self.say("And for this motion, that moment lands exactly halfway between the start and the end. Why?", hold=2.8)
         self.clear_all()
@@ -126,13 +126,13 @@ class MeanValueTheorem(Narrated):
     # --------------------------------------------------------- 3. why halfway
     def why_halfway(self):
         self.head("3 · Why halfway?", "Look at the velocity graph")
-        ax = axes(4.4, 6, 7.4, 4.3, y_step=1).move_to(LEFT * 1.9 + DOWN * 0.35)
+        ax = axes(4.4, 6, 7.4, 3.9, y_step=1).move_to(LEFT * 1.9 + UP * 0.2)
         lt = words("t", 20, INK3).next_to(ax.x_axis, RIGHT, buff=0.15)
         lv = words("v", 20, INK3).next_to(ax.y_axis, UP, buff=0.12)
         line = ax.plot(v, x_range=[0, 4.4], color=BLUE, stroke_width=4)
         self.play(Create(ax), FadeIn(lt), FadeIn(lv), run_time=0.8)
         self.play(Create(line), run_time=1.0)
-        self.say("Same trip, but now we plot velocity. v = v₀ + bt is a straight line.", hold=2.6)
+        self.say(r"Same trip, but now we plot velocity. $v = v_0 + bt$ is a straight line.", hold=2.6)
 
         A, Bp = ax.c2p(TI, 0), ax.c2p(TF, 0)
         Cp, Dp = ax.c2p(TF, v(TF)), ax.c2p(TI, v(TI))
@@ -146,7 +146,7 @@ class MeanValueTheorem(Narrated):
         rl = words("rectangle", 20, INK).move_to(rect.get_center())
         tl = words("triangle", 20, ACC).move_to(tri.get_center() + RIGHT * 0.55 + DOWN * 0.15)
         self.play(FadeIn(rl), FadeIn(tl))
-        self.say("It’s a rectangle with a triangle on top. The triangle’s ½ × base × height is where the ½b comes from.")
+        self.say(r"A rectangle with a triangle on top. The triangle’s $\tfrac12\times$ base $\times$ height is where the $\tfrac12 b$ comes from.")
 
         M = ax.c2p(T1, VAVG)
         top_right = Polygon(M, ax.c2p(TF, VAVG), Cp, color=ACC, fill_color=ACC, fill_opacity=0.35, stroke_width=0)
@@ -165,7 +165,7 @@ class MeanValueTheorem(Narrated):
         l1 = MathTex(r"t_1", font_size=36, color=ACC).next_to(ax.c2p(T1, 0), DOWN, buff=0.15)
         self.play(FadeIn(dot), Create(g), FadeIn(l1))
         self.say("The cut happens where the line crosses that height: exactly in the middle.")
-        self.say("For a straight line, the average height is the height at the midpoint. That’s why t₁ is halfway.", hold=3.0)
+        self.say(r"For a straight line, the average height is the height at the midpoint. That’s why $t_1$ is halfway.", hold=3.0)
         self.clear_all()
 
     # ------------------------------------------------------------- 4. algebra
@@ -183,10 +183,10 @@ class MeanValueTheorem(Narrated):
         steps[3][6].set_color(INK)
         VGroup(*steps).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.25).to_edge(LEFT, buff=1.2)
         notes = [
-            "Plug both times into x(t) and subtract. x₀ cancels; the ½b rides along.",
+            r"Plug both times into $x(t)$ and subtract. $x_0$ cancels; the $\tfrac12 b$ rides along.",
             "The step that looks like magic: difference of squares.",
-            "Divide by the time interval. (t_f − t_i) cancels, and the ½b is still there.",
-            "Set the speedometer, v = v₀ + bt, equal to the average, and solve.",
+            r"Divide by the time interval. $(t_f - t_i)$ cancels, and the $\tfrac12 b$ is still there.",
+            r"Set the speedometer, $v = v_0 + bt$, equal to the average, and solve.",
         ]
         for i, (s, n) in enumerate(zip(steps, notes)):
             if i > 0:
@@ -195,6 +195,6 @@ class MeanValueTheorem(Narrated):
             self.say(n, hold=max(2.4, len(n.split()) / 3.0))
         box = SurroundingRectangle(steps[3][6], color=ACC, buff=0.15, corner_radius=0.12, stroke_width=2.5)
         self.play(steps[3].animate.set_opacity(1), Create(box))
-        self.say("Exactly halfway, same as the picture showed.", hold=2.0)
-        self.say("Careful: this only works because velocity changes at a constant rate. Otherwise, t₁ shifts.", hold=3.0)
+        self.say(r"$t_1$ is exactly halfway, same as the picture showed.", hold=2.0)
+        self.say(r"Careful: this only works because velocity changes at a constant rate. Otherwise, $t_1$ shifts.", hold=3.0)
         self.clear_all()

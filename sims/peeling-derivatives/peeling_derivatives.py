@@ -20,7 +20,7 @@ ACCEL = ACC    # acceleration: red
 class PeelingDerivatives(Narrated):
     def construct(self):
         self.title_card("8.01 · Week 1 · Kinematics", "Peeling the layers",
-                        "Why x = ½bt² hands back b after two derivatives")
+                        r"Why $x=\tfrac12 bt^2$ hands back $b$ after two derivatives")
         marks = self.on_a_track()
         self.differences(marks)
         self.on_graphs()
@@ -34,7 +34,7 @@ class PeelingDerivatives(Narrated):
         nums = VGroup(*[words(str(n), 18, INK3).next_to(line.n2p(n), DOWN, buff=0.22) for n in (0, 4, 8, 12, 16)])
         unit = words("meters", 18, INK3).next_to(line, RIGHT, buff=0.25).shift(DOWN * 0.38)
         self.play(Create(line), FadeIn(nums), FadeIn(unit), run_time=1.2)
-        self.say("Here’s a runner speeding up at a steady rate. We’ll use b = 2.")
+        self.say(r"Here’s a runner speeding up at a steady rate. We’ll use $b = 2$.")
 
         t = ValueTracker(0)
         dot = always_redraw(lambda: Dot(line.n2p(t.get_value() ** 2), radius=0.12, color=ACCEL))
@@ -112,7 +112,7 @@ class PeelingDerivatives(Narrated):
         tag_a = words("= acceleration (m/s²)", 22, ACCEL).next_to(ra, RIGHT, buff=0.5)
         box = SurroundingRectangle(ra, color=ACCEL, buff=0.18, corner_radius=0.14, stroke_width=2.5)
         self.play(FadeIn(tag_a), Create(box))
-        self.say("Every gap is 2. That’s b, the acceleration we started with.")
+        self.say(r"Every gap is 2. That’s $b$, the acceleration we started with.")
         self.say("Nothing new was added. Subtracting just uncovered the 2 that was built in.")
         self.clear_all()
 
@@ -130,7 +130,7 @@ class PeelingDerivatives(Narrated):
         gx = ax_x.plot(lambda s: s ** 2, x_range=[0, 4], color=POS, stroke_width=4)
         self.play(Create(ax_x), FadeIn(names[0]), run_time=0.8)
         self.play(Create(gx), run_time=1.4)
-        self.say("This is the runner’s position over time: x = t².", hold=2.0)
+        self.say(r"This is the runner’s position over time: $x = t^2$.", hold=2.0)
 
         t = ValueTracker(1.0)
         def tangent_on(ax, f, df, color, half=0.7):
@@ -160,7 +160,7 @@ class PeelingDerivatives(Narrated):
         trace_v = TracedPath(dv.get_center, stroke_color=VEL, stroke_width=4)
         self.add(trace_v, drop, dv)
         self.play(t.animate.set_value(3.5), run_time=4, rate_func=linear)
-        self.say("…and the velocity graph draws itself: a straight line, v = 2t.", hold=2.4)
+        self.say(r"…and the velocity graph draws itself: a straight line, $v = 2t$.", hold=2.4)
 
         self.play(Create(ax_a), FadeIn(names[2]), run_time=0.8)
         self.say("Do it again. The velocity graph is a straight line, so its steepness never changes.", hold=0.6)
@@ -173,7 +173,7 @@ class PeelingDerivatives(Narrated):
         self.add(trace_a, drop2, da)
         self.play(Create(tv_), FadeIn(read2), run_time=0.6)
         self.play(t.animate.set_value(3.5), run_time=4, rate_func=linear)
-        self.say("A flat line at 2. The acceleration is b, at every moment.", hold=2.6)
+        self.say(r"A flat line at 2. The acceleration is $b$, at every moment.", hold=2.6)
         self.clear_all()
 
     # --------------------------------------------------------- 4. symbols
@@ -188,7 +188,7 @@ class PeelingDerivatives(Narrated):
         b_spots = [x_eq[3].get_center(), v_eq[2].get_center(), a_eq[2].get_center()]
 
         def step_note(text, upper, lower):
-            n = words(text, 22, INK2)
+            n = line_of(text, 28, INK2)
             n.next_to(colm, RIGHT, buff=0.9).set_y((upper.get_bottom()[1] + lower.get_top()[1]) / 2)
             arr = Arrow(UP * 0.3, DOWN * 0.3, buff=0, color=INK3, stroke_width=3,
                         max_tip_length_to_length_ratio=0.3).next_to(colm, LEFT, buff=0.35)
@@ -196,16 +196,16 @@ class PeelingDerivatives(Narrated):
             return n, arr
 
         self.play(Write(x_eq), run_time=1.2)
-        self.say("The position formula has b built into it.", hold=1.8)
-        n1, a1 = step_note("derivative: the 2 cancels the ½", x_eq, v_eq)
+        self.say(r"The position formula has $b$ built into it.", hold=1.8)
+        n1, a1 = step_note(r"derivative: the 2 cancels the $\tfrac12$", x_eq, v_eq)
         self.play(GrowArrow(a1), FadeIn(n1))
         self.play(FadeIn(v_eq, shift=DOWN * 0.2))
-        self.say("Take one derivative: the power rule brings the 2 down, and it cancels the ½.")
-        n2, a2 = step_note("derivative: t becomes 1", v_eq, a_eq)
+        self.say(r"Take one derivative: the power rule brings the 2 down, and it cancels the $\tfrac12$.")
+        n2, a2 = step_note(r"derivative: $t$ becomes 1", v_eq, a_eq)
         self.play(GrowArrow(a2), FadeIn(n2))
         self.play(FadeIn(a_eq, shift=DOWN * 0.2))
-        self.say("Take another: t becomes 1, and only b is left.", hold=2.2)
+        self.say(r"Take another: $t$ becomes 1, and only $b$ is left.", hold=2.2)
         marks = VGroup(*[Line(LEFT * 0.17, RIGHT * 0.17, color=ACCEL, stroke_width=5).move_to(p + DOWN * 0.36) for p in b_spots])
         self.play(LaggedStart(*[Create(m) for m in marks], lag_ratio=0.3), run_time=1.2)
-        self.say("b was there from the start. The derivatives just unpacked it.", hold=2.8)
+        self.say(r"$b$ was there from the start. The derivatives just unpacked it.", hold=2.8)
         self.clear_all()
