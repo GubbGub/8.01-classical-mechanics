@@ -11,4 +11,12 @@
    }
 */
 window.PROJECTS = [
+  {
+    title: "Peeling the layers: x → v → a",
+    week: 1,
+    status: "Done",
+    desc: "Manim animation: why a position formula built from a constant acceleration gives back that acceleration after two derivatives.",
+    link: "sims/peeling-derivatives/peeling-derivatives.mp4",
+    image: "sims/peeling-derivatives/preview.png"
+  }
 ];
